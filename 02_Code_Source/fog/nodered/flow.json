@@ -1,0 +1,799 @@
+[
+    {
+        "id": "60036bec56372897",
+        "type": "tab",
+        "label": "Flux 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "tab1",
+        "type": "tab",
+        "label": "SignBridge",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "uitab",
+        "type": "ui_tab",
+        "name": "SignBridge",
+        "icon": "dashboard",
+        "order": 1
+    },
+    {
+        "id": "uigrp",
+        "type": "ui_group",
+        "name": "Capteurs",
+        "tab": "uitab",
+        "order": 1,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "7156d87e1754db7f",
+        "type": "ui_base",
+        "theme": {
+            "name": "theme-light",
+            "lightTheme": {
+                "default": "#0094CE",
+                "baseColor": "#0094CE",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+                "edited": false
+            },
+            "darkTheme": {
+                "default": "#097479",
+                "baseColor": "#097479",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+                "edited": false
+            },
+            "customTheme": {
+                "name": "Untitled Theme 1",
+                "default": "#4B7930",
+                "baseColor": "#4B7930",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+            },
+            "themeState": {
+                "base-color": {
+                    "default": "#0094CE",
+                    "value": "#0094CE",
+                    "edited": false
+                },
+                "page-titlebar-backgroundColor": {
+                    "value": "#0094CE",
+                    "edited": false
+                },
+                "page-backgroundColor": {
+                    "value": "#fafafa",
+                    "edited": false
+                },
+                "page-sidebar-backgroundColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "group-textColor": {
+                    "value": "#1bbfff",
+                    "edited": false
+                },
+                "group-borderColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "group-backgroundColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "widget-textColor": {
+                    "value": "#111111",
+                    "edited": false
+                },
+                "widget-backgroundColor": {
+                    "value": "#0094ce",
+                    "edited": false
+                },
+                "widget-borderColor": {
+                    "value": "#ffffff",
+                    "edited": false
+                },
+                "base-font": {
+                    "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+                }
+            },
+            "angularTheme": {
+                "primary": "indigo",
+                "accents": "blue",
+                "warn": "red",
+                "background": "grey",
+                "palette": "light"
+            }
+        },
+        "site": {
+            "name": "Node-RED Dashboard",
+            "hideToolbar": "false",
+            "allowSwipe": "false",
+            "lockMenu": "false",
+            "allowTempTheme": "true",
+            "dateFormat": "DD/MM/YYYY",
+            "sizes": {
+                "sx": 48,
+                "sy": 48,
+                "gx": 6,
+                "gy": 6,
+                "cx": 6,
+                "cy": 6,
+                "px": 0,
+                "py": 0
+            }
+        }
+    },
+    {
+        "id": "uigrp2",
+        "type": "ui_group",
+        "name": "Alerte et mots",
+        "tab": "uitab",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "db1",
+        "type": "sqlitedb",
+        "db": "/Users/hassainemouni/.node-red/signbridge.db",
+        "mode": "RWC"
+    },
+    {
+        "id": "mqttb",
+        "type": "mqtt-broker",
+        "name": "HiveMQ public (test)",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "nodered-hassaine",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "inj_c",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Créer la table (au démarrage)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 280,
+        "y": 140,
+        "wires": [
+            [
+                "sql_c"
+            ]
+        ]
+    },
+    {
+        "id": "sql_c",
+        "type": "sqlite",
+        "z": "tab1",
+        "mydb": "db1",
+        "sqlquery": "fixed",
+        "sql": "CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, topic TEXT, payload TEXT);",
+        "name": "table messages",
+        "x": 560,
+        "y": 140,
+        "wires": [
+            [
+                "dbg1"
+            ]
+        ]
+    },
+    {
+        "id": "inj_s",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Faux capteurs",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "m2i2a/equipeXX/edge/sensors",
+        "payload": "{\"ts\":1732100000000,\"dev\":\"esp32-box\",\"mic\":0.42,\"light\":0.8,\"accel\":0.05}",
+        "payloadType": "json",
+        "x": 230,
+        "y": 240,
+        "wires": [
+            [
+                "c_mic",
+                "c_light",
+                "c_accel",
+                "f_log"
+            ]
+        ]
+    },
+    {
+        "id": "c_mic",
+        "type": "change",
+        "z": "tab1",
+        "name": "mic",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.mic",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 430,
+        "y": 200,
+        "wires": [
+            [
+                "g_mic"
+            ]
+        ]
+    },
+    {
+        "id": "c_light",
+        "type": "change",
+        "z": "tab1",
+        "name": "light",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.light",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 430,
+        "y": 240,
+        "wires": [
+            [
+                "g_light"
+            ]
+        ]
+    },
+    {
+        "id": "c_accel",
+        "type": "change",
+        "z": "tab1",
+        "name": "accel",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.accel",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 430,
+        "y": 280,
+        "wires": [
+            [
+                "g_accel"
+            ]
+        ]
+    },
+    {
+        "id": "g_mic",
+        "type": "ui_gauge",
+        "z": "tab1",
+        "name": "",
+        "group": "uigrp",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Niveau du micro",
+        "label": "",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 1,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 640,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "g_light",
+        "type": "ui_gauge",
+        "z": "tab1",
+        "name": "",
+        "group": "uigrp",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Lumière",
+        "label": "",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 1,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 640,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "g_accel",
+        "type": "ui_gauge",
+        "z": "tab1",
+        "name": "",
+        "group": "uigrp",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Accélération",
+        "label": "",
+        "format": "{{value}}",
+        "min": 0,
+        "max": 1,
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 650,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "inj_a",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Fausse alerte",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "m2i2a/equipeXX/edge/alert",
+        "payload": "{\"ts\":1732100000000,\"dev\":\"esp32-box\",\"speech\":true,\"level\":0.71}",
+        "payloadType": "json",
+        "x": 230,
+        "y": 360,
+        "wires": [
+            [
+                "f_alert",
+                "f_log"
+            ]
+        ]
+    },
+    {
+        "id": "f_alert",
+        "type": "function",
+        "z": "tab1",
+        "name": "texte alerte",
+        "func": "msg.payload = msg.payload.speech ? \"PAROLE détectée (niveau \" + msg.payload.level + \")\" : \"Silence\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 360,
+        "wires": [
+            [
+                "t_alert"
+            ]
+        ]
+    },
+    {
+        "id": "t_alert",
+        "type": "ui_text",
+        "z": "tab1",
+        "group": "uigrp2",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Alerte",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 640,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "inj_w",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Faux mot reconnu",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "m2i2a/equipeXX/fog/word",
+        "payload": "{\"ts\":1732100000000,\"word\":\"bonjour\",\"conf\":0.93}",
+        "payloadType": "json",
+        "x": 240,
+        "y": 440,
+        "wires": [
+            [
+                "c_word",
+                "f_log"
+            ]
+        ]
+    },
+    {
+        "id": "c_word",
+        "type": "change",
+        "z": "tab1",
+        "name": "word",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.word",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 430,
+        "y": 440,
+        "wires": [
+            [
+                "t_word"
+            ]
+        ]
+    },
+    {
+        "id": "t_word",
+        "type": "ui_text",
+        "z": "tab1",
+        "group": "uigrp2",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Dernier mot reconnu",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 660,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "f_log",
+        "type": "function",
+        "z": "tab1",
+        "name": "préparer l'enregistrement",
+        "func": "msg.params = {\n  $ts: Date.now(),\n  $topic: msg.topic,\n  $payload: JSON.stringify(msg.payload)\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 310,
+        "y": 540,
+        "wires": [
+            [
+                "sql_i"
+            ]
+        ]
+    },
+    {
+        "id": "sql_i",
+        "type": "sqlite",
+        "z": "tab1",
+        "mydb": "db1",
+        "sqlquery": "prepared",
+        "sql": "INSERT INTO messages (ts, topic, payload) VALUES ($ts, $topic, $payload);",
+        "name": "enregistrer",
+        "x": 560,
+        "y": 540,
+        "wires": [
+            [
+                "dbg1"
+            ]
+        ]
+    },
+    {
+        "id": "inj_r",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Lire les 5 derniers messages",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 290,
+        "y": 620,
+        "wires": [
+            [
+                "sql_r"
+            ]
+        ]
+    },
+    {
+        "id": "sql_r",
+        "type": "sqlite",
+        "z": "tab1",
+        "mydb": "db1",
+        "sqlquery": "fixed",
+        "sql": "SELECT * FROM messages ORDER BY id DESC LIMIT 5;",
+        "name": "lire",
+        "x": 560,
+        "y": 620,
+        "wires": [
+            [
+                "dbg1"
+            ]
+        ]
+    },
+    {
+        "id": "dbg1",
+        "type": "debug",
+        "z": "tab1",
+        "name": "résultat SQL",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 800,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "inj_b",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Test : alerte avec parole",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "m2i2a/equipeXX/edge/alert",
+        "payload": "{\"ts\":1732100000000,\"dev\":\"esp32-box\",\"speech\":true,\"level\":0.71}",
+        "payloadType": "json",
+        "x": 360,
+        "y": 680,
+        "wires": [
+            [
+                "f_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "inj_b2",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Test : silence",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "m2i2a/equipeXX/edge/alert",
+        "payload": "{\"ts\":1732100000000,\"dev\":\"esp32-box\",\"speech\":false,\"level\":0.05}",
+        "payloadType": "json",
+        "x": 320,
+        "y": 740,
+        "wires": [
+            [
+                "f_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "f_cmd",
+        "type": "function",
+        "z": "tab1",
+        "name": "alerte → commande bracelet",
+        "func": "if (msg.payload && msg.payload.speech === true) {\n  msg.topic = \"m2i2a/equipeXX/bracelet/cmd\";\n  msg.payload = { ts: Date.now(), pattern: \"short\" };\n  msg.qos = 1;\n  return msg;\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 620,
+        "y": 710,
+        "wires": [
+            [
+                "dbg_cmd",
+                "mq_out"
+            ]
+        ]
+    },
+    {
+        "id": "dbg_cmd",
+        "type": "debug",
+        "z": "tab1",
+        "name": "commande bracelet",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 900,
+        "y": 680,
+        "wires": []
+    },
+    {
+        "id": "mq_out",
+        "type": "mqtt out",
+        "z": "tab1",
+        "name": "envoyer au bracelet (test)",
+        "topic": "m2i2a/mouni-test/bracelet/cmd",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqttb",
+        "x": 890,
+        "y": 800,
+        "wires": []
+    },
+    {
+        "id": "mq_in",
+        "type": "mqtt in",
+        "z": "tab1",
+        "name": "écouter le bracelet (test)",
+        "topic": "m2i2a/mouni-test/bracelet/cmd",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "mqttb",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 300,
+        "y": 880,
+        "wires": [
+            [
+                "dbg_mq"
+            ]
+        ]
+    },
+    {
+        "id": "dbg_mq",
+        "type": "debug",
+        "z": "tab1",
+        "name": "reçu du broker",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 570,
+        "y": 880,
+        "wires": []
+    }
+]
