@@ -188,8 +188,8 @@
         "topic": "",
         "payload": "",
         "payloadType": "date",
-        "x": 280,
-        "y": 140,
+        "x": 400,
+        "y": 460,
         "wires": [
             [
                 "sql_c"
@@ -204,8 +204,8 @@
         "sqlquery": "fixed",
         "sql": "CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, topic TEXT, payload TEXT);",
         "name": "table messages",
-        "x": 560,
-        "y": 140,
+        "x": 680,
+        "y": 460,
         "wires": [
             [
                 "dbg1"
@@ -230,11 +230,11 @@
         "crontab": "",
         "once": false,
         "onceDelay": 0.1,
-        "topic": "m2i2a/equipeXX/edge/sensors",
+        "topic": "m2i2a/equipe26/edge/sensors",
         "payload": "{\"ts\":1732100000000,\"dev\":\"esp32-box\",\"mic\":0.42,\"light\":0.8,\"accel\":0.05}",
         "payloadType": "json",
-        "x": 230,
-        "y": 240,
+        "x": 350,
+        "y": 560,
         "wires": [
             [
                 "c_mic",
@@ -263,8 +263,8 @@
         "from": "",
         "to": "",
         "reg": false,
-        "x": 430,
-        "y": 200,
+        "x": 550,
+        "y": 520,
         "wires": [
             [
                 "g_mic"
@@ -290,8 +290,8 @@
         "from": "",
         "to": "",
         "reg": false,
-        "x": 430,
-        "y": 240,
+        "x": 550,
+        "y": 560,
         "wires": [
             [
                 "g_light"
@@ -317,8 +317,8 @@
         "from": "",
         "to": "",
         "reg": false,
-        "x": 430,
-        "y": 280,
+        "x": 550,
+        "y": 600,
         "wires": [
             [
                 "g_accel"
@@ -339,7 +339,7 @@
         "label": "",
         "format": "{{value}}",
         "min": 0,
-        "max": 1,
+        "max": "4095",
         "colors": [
             "#00b500",
             "#e6e600",
@@ -349,8 +349,8 @@
         "seg2": "",
         "diff": false,
         "className": "",
-        "x": 640,
-        "y": 200,
+        "x": 760,
+        "y": 520,
         "wires": []
     },
     {
@@ -367,7 +367,7 @@
         "label": "",
         "format": "{{value}}",
         "min": 0,
-        "max": 1,
+        "max": "4095",
         "colors": [
             "#00b500",
             "#e6e600",
@@ -377,8 +377,8 @@
         "seg2": "",
         "diff": false,
         "className": "",
-        "x": 640,
-        "y": 240,
+        "x": 760,
+        "y": 560,
         "wires": []
     },
     {
@@ -395,7 +395,7 @@
         "label": "",
         "format": "{{value}}",
         "min": 0,
-        "max": 1,
+        "max": "1",
         "colors": [
             "#00b500",
             "#e6e600",
@@ -405,8 +405,8 @@
         "seg2": "",
         "diff": false,
         "className": "",
-        "x": 650,
-        "y": 280,
+        "x": 770,
+        "y": 600,
         "wires": []
     },
     {
@@ -427,11 +427,11 @@
         "crontab": "",
         "once": false,
         "onceDelay": 0.1,
-        "topic": "m2i2a/equipeXX/edge/alert",
+        "topic": "m2i2a/equipe26/edge/alert",
         "payload": "{\"ts\":1732100000000,\"dev\":\"esp32-box\",\"speech\":true,\"level\":0.71}",
         "payloadType": "json",
-        "x": 230,
-        "y": 360,
+        "x": 350,
+        "y": 680,
         "wires": [
             [
                 "f_alert",
@@ -451,8 +451,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 430,
-        "y": 360,
+        "x": 550,
+        "y": 680,
         "wires": [
             [
                 "t_alert"
@@ -472,8 +472,8 @@
         "format": "{{msg.payload}}",
         "layout": "row-spread",
         "className": "",
-        "x": 640,
-        "y": 360,
+        "x": 760,
+        "y": 680,
         "wires": []
     },
     {
@@ -494,11 +494,11 @@
         "crontab": "",
         "once": false,
         "onceDelay": 0.1,
-        "topic": "m2i2a/equipeXX/fog/word",
+        "topic": "m2i2a/equipe26/fog/word",
         "payload": "{\"ts\":1732100000000,\"word\":\"bonjour\",\"conf\":0.93}",
         "payloadType": "json",
-        "x": 240,
-        "y": 440,
+        "x": 360,
+        "y": 760,
         "wires": [
             [
                 "c_word",
@@ -525,8 +525,8 @@
         "from": "",
         "to": "",
         "reg": false,
-        "x": 430,
-        "y": 440,
+        "x": 570,
+        "y": 760,
         "wires": [
             [
                 "t_word"
@@ -546,8 +546,8 @@
         "format": "{{msg.payload}}",
         "layout": "row-spread",
         "className": "",
-        "x": 660,
-        "y": 440,
+        "x": 780,
+        "y": 760,
         "wires": []
     },
     {
@@ -562,8 +562,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 310,
-        "y": 540,
+        "x": 430,
+        "y": 860,
         "wires": [
             [
                 "sql_i"
@@ -578,8 +578,8 @@
         "sqlquery": "prepared",
         "sql": "INSERT INTO messages (ts, topic, payload) VALUES ($ts, $topic, $payload);",
         "name": "enregistrer",
-        "x": 560,
-        "y": 540,
+        "x": 680,
+        "y": 860,
         "wires": [
             [
                 "dbg1"
@@ -603,8 +603,8 @@
         "topic": "",
         "payload": "",
         "payloadType": "date",
-        "x": 290,
-        "y": 620,
+        "x": 410,
+        "y": 940,
         "wires": [
             [
                 "sql_r"
@@ -619,8 +619,8 @@
         "sqlquery": "fixed",
         "sql": "SELECT * FROM messages ORDER BY id DESC LIMIT 5;",
         "name": "lire",
-        "x": 560,
-        "y": 620,
+        "x": 680,
+        "y": 940,
         "wires": [
             [
                 "dbg1"
@@ -640,8 +640,8 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 800,
-        "y": 580,
+        "x": 920,
+        "y": 900,
         "wires": []
     },
     {
@@ -662,11 +662,11 @@
         "crontab": "",
         "once": false,
         "onceDelay": 0.1,
-        "topic": "m2i2a/equipeXX/edge/alert",
+        "topic": "m2i2a/equipe26/edge/alert",
         "payload": "{\"ts\":1732100000000,\"dev\":\"esp32-box\",\"speech\":true,\"level\":0.71}",
         "payloadType": "json",
-        "x": 360,
-        "y": 680,
+        "x": 390,
+        "y": 1040,
         "wires": [
             [
                 "f_cmd"
@@ -691,11 +691,11 @@
         "crontab": "",
         "once": false,
         "onceDelay": 0.1,
-        "topic": "m2i2a/equipeXX/edge/alert",
+        "topic": "m2i2a/equipe26/edge/alert",
         "payload": "{\"ts\":1732100000000,\"dev\":\"esp32-box\",\"speech\":false,\"level\":0.05}",
         "payloadType": "json",
-        "x": 320,
-        "y": 740,
+        "x": 350,
+        "y": 1100,
         "wires": [
             [
                 "f_cmd"
@@ -707,18 +707,19 @@
         "type": "function",
         "z": "tab1",
         "name": "alerte → commande bracelet",
-        "func": "if (msg.payload && msg.payload.speech === true) {\n  msg.topic = \"m2i2a/equipeXX/bracelet/cmd\";\n  msg.payload = { ts: Date.now(), pattern: \"short\" };\n  msg.qos = 1;\n  return msg;\n}\nreturn null;",
+        "func": "if (msg.payload && msg.payload.speech === true) {\n  msg.topic = \"m2i2a/equipe26/bracelet/cmd\";\n  msg.payload = { ts: Date.now(), pattern: \"short\" };\n  msg.qos = 1;\n  return msg;\n}\nreturn null;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 620,
-        "y": 710,
+        "x": 650,
+        "y": 1070,
         "wires": [
             [
                 "dbg_cmd",
+                "f_log",
                 "mq_out"
             ]
         ]
@@ -736,16 +737,16 @@
         "targetType": "full",
         "statusVal": "",
         "statusType": "auto",
-        "x": 900,
-        "y": 680,
+        "x": 930,
+        "y": 1040,
         "wires": []
     },
     {
         "id": "mq_out",
         "type": "mqtt out",
         "z": "tab1",
-        "name": "envoyer au bracelet (test)",
-        "topic": "m2i2a/mouni-test/bracelet/cmd",
+        "name": "envoyer au bracelet",
+        "topic": "m2i2a/equipe26/bracelet/cmd",
         "qos": "1",
         "retain": "false",
         "respTopic": "",
@@ -754,16 +755,16 @@
         "correl": "",
         "expiry": "",
         "broker": "mqttb",
-        "x": 890,
-        "y": 800,
+        "x": 980,
+        "y": 1120,
         "wires": []
     },
     {
         "id": "mq_in",
         "type": "mqtt in",
         "z": "tab1",
-        "name": "écouter le bracelet (test)",
-        "topic": "m2i2a/mouni-test/bracelet/cmd",
+        "name": "écouter le bracelet",
+        "topic": "m2i2a/equipe26/bracelet/cmd",
         "qos": "1",
         "datatype": "auto-detect",
         "broker": "mqttb",
@@ -771,8 +772,8 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 300,
-        "y": 880,
+        "x": 390,
+        "y": 1200,
         "wires": [
             [
                 "dbg_mq"
@@ -783,7 +784,7 @@
         "id": "dbg_mq",
         "type": "debug",
         "z": "tab1",
-        "name": "reçu du broker",
+        "name": "commande reçue du broker",
         "active": true,
         "tosidebar": true,
         "console": false,
@@ -792,8 +793,77 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 570,
-        "y": 880,
+        "x": 660,
+        "y": 1200,
         "wires": []
+    },
+    {
+        "id": "mq_sens",
+        "type": "mqtt in",
+        "z": "tab1",
+        "name": "ESP32 : capteurs",
+        "topic": "m2i2a/equipe26/edge/sensors",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "mqttb",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 370,
+        "y": 1280,
+        "wires": [
+            [
+                "c_mic",
+                "c_light",
+                "c_accel",
+                "f_log"
+            ]
+        ]
+    },
+    {
+        "id": "mq_alert",
+        "type": "mqtt in",
+        "z": "tab1",
+        "name": "ESP32 : alerte",
+        "topic": "m2i2a/equipe26/edge/alert",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "mqttb",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 370,
+        "y": 1340,
+        "wires": [
+            [
+                "f_alert",
+                "f_log",
+                "f_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "mq_word",
+        "type": "mqtt in",
+        "z": "tab1",
+        "name": "Vision : mot reconnu",
+        "topic": "m2i2a/equipe26/fog/word",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "mqttb",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 370,
+        "y": 1400,
+        "wires": [
+            [
+                "c_word",
+                "f_log"
+            ]
+        ]
     }
 ]
