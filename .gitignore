@@ -6,3 +6,9 @@ __pycache__/
 secrets/
 .DS_Store
 .ipynb_checkpoints/
+*.joblib
+*.pkl
+*.h5
+*.pt
+*.onnx
+*.db

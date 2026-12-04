@@ -1,47 +1,64 @@
-# SignBridge – Équipe HandSpeak
+# Fake News & Content Integrity Detector
 
-Système intelligent bidirectionnel de traduction de la langue des signes.
-Master 2 I2A, UMBB – Module Systèmes embarqués et IoT (Dr. Djerbi) – 2026-2027.
+Dashboard Streamlit pour ton projet de détection de fake news : prédiction
+FAKE/REAL, sentiment, émotion, détection de manipulation, et un Trust Score
+global (0-100) coloré en vert/orange/rouge.
 
-## Idée du projet
-- **Chaîne A** : signes → voix (caméra, points clés MediaPipe, modèle de reconnaissance, synthèse vocale).
-- **Chaîne B** : voix → texte affiché sur un écran OLED.
-- **Chaîne C** : alerte par vibration (bracelet) quand quelqu'un parle.
+## 1. Fichiers du projet
 
-Architecture Edge (ESP32) / Fog (PC) / Cloud, communication par MQTT. Simulation uniquement (Wokwi).
-
-## Équipe
-| Nom | Rôle |
-|---|---|
-| SEFSAF Samia | Cheffe de projet, pipeline de vision |
-| BOULALI Djennat | Jeu de données et modèle de reconnaissance de signes |
-| LALLAOUI Ouarda | Firmware ESP32 (Wokwi) |
-| AKLIL Lyna | Broker MQTT et communication |
-| AHMID Rodeyna | Document d'architecture, essais STT / TTS |
-| HASSAINE Mouni | Dépôt GitHub, Gantt, tableau de bord Node-RED |
-
-## Organisation du dépôt
-| Dossier | Contenu |
-|---|---|
-| `00_Equipe` | Fiche d'équipe, déclaration d'usage de l'IA |
-| `01_Rapport` | Document d'architecture (Jalon 2), puis rapport final |
-| `02_Code_Source` | `edge/` (ESP32), `fog/` (broker, Node-RED, vision, STT/TTS), `cloud/`, `ia/` (notebooks, modèles) |
-| `03_Simulation` | Liens Wokwi, captures, journaux du broker, vidéo |
-| `04_Donnees` | Jeu de données ou script, description des variables |
-| `05_Planification` | Gantt (fichier Excel et PDF) |
-
-## Comment travailler (5 commandes)
-```bash
-git clone LIEN_DU_DEPOT      # une seule fois
-git pull                     # avant de commencer à travailler
-git add .
-git commit -m "edge: ajout du capteur de lumière"   # message clair
-git push
+```
+fake_news_app/
+├── app.py                  <- le code principal (tout est dedans)
+├── requirements.txt        <- librairies nécessaires
+└── .streamlit/
+    └── config.toml         <- thème sombre du dashboard
 ```
 
-## Règles
-- Des commits **petits et fréquents**, avec un message clair : ils comptent dans la note individuelle.
-- **Aucun mot de passe ni clé** dans le dépôt (utiliser `.env`, déjà ignoré par Git).
-- Usage de l'IA générative **à déclarer** dans `00_Equipe` (quel outil, pour quoi).
-- Aucune source ni aucun résultat inventé.
-- Préfixe des topics MQTT : `m2i2a/equipeXX/` (numéro d'équipe XX à compléter).
+Place ton fichier `socialmedia_model.pkl` (ton vrai modèle entraîné) dans le
+même dossier que `app.py`. Si tu ne l'as pas encore, ce n'est pas grave : le
+code fonctionne quand même grâce à un modèle de démo intégré (tu verras un
+petit badge "Demo mode" dans la barre latérale qui te le rappelle).
+
+## 2. Installation (une seule fois)
+
+Ouvre un terminal dans le dossier `fake_news_app/` et tape :
+
+```bash
+pip install -r requirements.txt
+```
+
+## 3. Lancer l'application
+
+Toujours dans le même dossier :
+
+```bash
+streamlit run app.py
+```
+
+Une page va s'ouvrir automatiquement dans ton navigateur (sinon, ouvre
+l'adresse affichée dans le terminal, généralement `http://localhost:8501`).
+C'est ça, "voir" le travail : ce n'est pas un fichier qu'on ouvre comme un
+PDF, c'est une mini application web qui tourne sur ton ordinateur.
+
+## 4. Utilisation
+
+1. Colle un article ou un post dans la zone de texte (ou clique sur
+   "Load Clickbait Sample" / "Load Neutral Sample" pour tester avec un
+   exemple tout prêt).
+2. Clique sur "🔍 Analyze Text".
+3. Les résultats apparaissent : verdict FAKE/REAL avec confiance, sentiment,
+   émotion dominante, score de manipulation, et la jauge de Trust Score avec
+   les graphiques.
+
+## 5. Brancher ton vrai modèle ML
+
+Dans `app.py`, cherche les commentaires `# >>> REPLACE ME` :
+- `load_model()` charge déjà `socialmedia_model.pkl` automatiquement s'il est
+  présent — tu n'as rien à changer ici.
+- `extract_ml_features()` : remplace les features heuristiques par la sortie
+  de ton vrai vectorizer/scaler (ex. `tfidf.transform([text])`).
+- `analyze_sentiment()` / `detect_emotion()` : remplace les lexiques par tes
+  vrais modèles de sentiment/émotion si tu en as.
+
+Le reste de l'interface (cartes, couleurs, graphiques, Trust Score) n'a pas
+besoin d'être modifié, il s'adapte automatiquement aux nouvelles valeurs.
