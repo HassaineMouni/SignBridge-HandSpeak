@@ -14,7 +14,6 @@
 2026-12-05T21:31:15+0000 m2i2a/equipe26/edge/alert {"dev":"esp32-box-warda-test","speech":true,"level":0.578}
 2026-12-05T21:31:16+0000 m2i2a/equipe26/bracelet/cmd {"ts":1796506275895,"pattern":"short"}
 2026-12-05T21:31:16+0000 m2i2a/equipe26/edge/sensors {"dev":"esp32-box-warda-test","mic":3867,"light":355,"accelX":12.75,"micNorm":0.944,"lightNorm":0.087,"level":0.955,"speech":true}
-2026-12-05T21:33:20+0000 m2i2a/equipe26/edge/alert lyna-check
 2026-12-05T21:49:42+0000 m2i2a/equipe26/fog/word {"ts": 1796507316019, "word": "b", "conf": 0.66}
 2026-12-05T21:49:43+0000 m2i2a/equipe26/fog/word {"ts": 1796507341598, "word": "l", "conf": 0.43}
 2026-12-05T21:49:43+0000 m2i2a/equipe26/fog/word {"ts": 1796507345902, "word": "y", "conf": 0.56}
