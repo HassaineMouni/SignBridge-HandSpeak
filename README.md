@@ -9,6 +9,9 @@ Master 2 I2A, UMBB – Module Systèmes embarqués et IoT (Dr. Djerbi) – 2026-
 
 L'ESP32 est simulé sous Wokwi ; le script de vision tourne sur un PC avec une vraie webcam. Seuls des coordonnées et des mots circulent sur le réseau, jamais la vidéo.
 
+- Dépôt : https://github.com/HassaineMouni/SignBridge-HandSpeak
+- Simulation Wokwi (publique) : https://wokwi.com/projects/481466926377402369
+
 ## Équipe
 
 | Nom | Rôle |
@@ -44,12 +47,13 @@ Préfixe des topics : `m2i2a/equipe26/`
 | Topic | De vers | Exemple de message | QoS |
 |---|---|---|---|
 | `edge/sensors` | ESP32 vers Node-RED | `{"dev":"esp32-box-warda-test","mic":…,"light":…,"accelX":…,"micNorm":…,"lightNorm":…,"level":…,"speech":…}` | 0 |
-| `edge/alert` | ESP32 vers Node-RED | `{"dev":"esp32-box-warda-test","speech":true,"level":0.71}` | 1 |
+| `edge/alert` | ESP32 vers Node-RED | `{"dev":"esp32-box-warda-test","speech":true,"level":0.531}` | 0 (1 recommandé) |
 | `fog/word` | Script de vision vers Node-RED | `{"ts":…,"word":"b","conf":0.82}` | 1 |
 | `bracelet/cmd` | Node-RED vers bracelet | `{"ts":…,"pattern":"short"}` | 1 |
 
-Les champs réellement envoyés par l'ESP32 sur `edge/sensors` (`accelX`, `micNorm`, `lightNorm`) et son identifiant (`esp32-box-warda-test`) diffèrent du contrat initial (`accel`, `mic`, `light` entre 0 et 1, `esp32-box`) : à aligner.
+Ce tableau décrit les messages réellement publiés (relevés dans le journal du broker). Le contrat initial prévoyait des valeurs normalisées entre 0 et 1 et l'identifiant `esp32-box` ; le firmware envoie en plus les mesures brutes (`mic`, `light` entre 0 et 4095, `accelX`) et son identifiant est `esp32-box-warda-test`.
 L'ESP32 n'envoie pas d'horodatage `ts` : Node-RED ajoute l'heure de réception. `fog/word` et `bracelet/cmd` portent un `ts`.
+Le firmware publie `edge/alert` en QoS 0 : le QoS 1 est recommandé (une alerte perdue ne serait pas rejouée) mais n'est pas encore appliqué. Retain désactivé partout.
 
 ## Relancer chaque module
 
@@ -80,7 +84,7 @@ Ouvrir https://wokwi.com/projects/481466926377402369 et cliquer sur Play.
 Le code est dans `02_Code_Source/edge/sketch.ino`. Attendre la confirmation de connexion MQTT dans le moniteur série ; pour déclencher une alerte, monter le potentiomètre du micro.
 
 ### 4. Script de vision (Chaîne A)
-Python 3, avec MediaPipe 0.10.21 et paho-mqtt 2.x (versions utilisées pour les essais ; liste complète dans `requirements.txt`).
+Python 3.12, avec MediaPipe 0.10.21, paho-mqtt 2.2.0 et scikit-learn 1.6.1 (versions utilisées pour les essais ; liste complète dans `requirements.txt`). Détails, paramètres et résultats d'évaluation : `02_Code_Source/fog/vision/README.md`.
 
     cd 02_Code_Source/fog/vision
     python -m venv venv
@@ -90,15 +94,23 @@ Python 3, avec MediaPipe 0.10.21 et paho-mqtt 2.x (versions utilisées pour les 
     python infer_and_publish.py --dry-run  # affiche le JSON sans publier
     python infer_and_publish.py --image chemin/image.png
 
-Le script a besoin du modèle de reconnaissance (voir la section suivante).
+Le script a besoin du modèle de reconnaissance, placé à côté de `inference.py` (voir la section suivante).
 
 ### 5. Essais STT et TTS
 Voir `02_Code_Source/fog/stt_tts/README.md` (script `test_stt_tts.py`, TTS Windows SAPI5, STT Vosk).
 
-## Modèle de reconnaissance (environ 760 Mo)
+## Modèle de reconnaissance
 
-Le fichier du modèle n'est pas dans le dépôt (trop volumineux, exclu par `.gitignore`).
-Lien de téléchargement : [à ajouter par Boulali]. Dossier où placer le fichier pour que `infer_and_publish.py` le trouve : [à ajouter par Boulali].
+Le modèle compressé (`model_optimise.joblib`, environ 25 Mo) est dans le dépôt : `02_Code_Source/ia/model_optimise.joblib`.
+Pour que `infer_and_publish.py` le trouve, le copier dans le dossier du script (`inference.py` le charge depuis son propre dossier) :
+
+    copy 02_Code_Source\ia\model_optimise.joblib 02_Code_Source\fog\vision\      # Windows
+
+Le modèle brut d'origine (environ 760 Mo, trop volumineux pour GitHub) se régénère avec :
+
+    jupyter nbconvert --to notebook --execute 02_Code_Source/ia/train_signbridge.ipynb
+
+Les mesures du rapport du Jalon 2 (section 6.1 : 338 essais sur 350 bien reconnus, 68 à 95 ms par prédiction) ont été faites avec le modèle brut de 760 Mo. La précision du modèle compressé n'est pas mesurée dans ce rapport. La version de scikit-learn doit rester la même (1.6.1) que celle de l'entraînement.
 
 ## Règles de l'équipe
 
