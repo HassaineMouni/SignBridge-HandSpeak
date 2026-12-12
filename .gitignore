@@ -12,3 +12,7 @@ secrets/
 *.pt
 *.onnx
 *.db
+
+02_Code_Source/fog/config/passwd
+02_Code_Source/fog/config/passwords.local.txt
+02_Code_Source/cloud/inspect_model.py
