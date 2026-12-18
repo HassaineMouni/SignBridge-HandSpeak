@@ -2,4 +2,4 @@ services:
   mosquitto:
     image: eclipse-mosquitto:2
     ports: ["1883:1883"]
-    volumes: ["./mosquitto.conf:/mosquitto/config/mosquitto.conf"]
+    volumes: ["./config:/mosquitto/config"]
