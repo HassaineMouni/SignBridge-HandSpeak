@@ -1,0 +1,7 @@
+﻿# Exemple de FORMAT uniquement. Aucun vrai mot de passe ici.
+# Le vrai fichier "passwd" est cree par mosquitto_passwd et n'est jamais commite.
+esp32:$7$101$EXEMPLE_SEL$EXEMPLE_HASH==
+vision:$7$101$EXEMPLE_SEL$EXEMPLE_HASH==
+nodered:$7$101$EXEMPLE_SEL$EXEMPLE_HASH==
+stt:$7$101$EXEMPLE_SEL$EXEMPLE_HASH==
+tts:$7$101$EXEMPLE_SEL$EXEMPLE_HASH==
