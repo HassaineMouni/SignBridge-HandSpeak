@@ -40,8 +40,3 @@ python test_stt_tts.py
 
 RTF = temps de traitement / durée de l'audio (inférieur à 1 : plus rapide que le temps réel).
 Le chargement du modèle Vosk (2,42 s) n'est pas inclus.
-
-## Limites
-
-- Windows uniquement. Whisper n'a pas été testé.
-- `pyttsx3` (`save_to_file`) bloquait sur ce PC : on appelle SAPI5 directement.

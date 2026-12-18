@@ -6,3 +6,13 @@ __pycache__/
 secrets/
 .DS_Store
 .ipynb_checkpoints/
+*.joblib
+*.pkl
+*.h5
+*.pt
+*.onnx
+*.db
+
+02_Code_Source/fog/config/passwd
+02_Code_Source/fog/config/passwords.local.txt
+02_Code_Source/cloud/inspect_model.py
