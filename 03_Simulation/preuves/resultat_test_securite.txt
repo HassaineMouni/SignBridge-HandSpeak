@@ -1,0 +1,7 @@
+Tests de securite du broker - 2026-12-18 14:58:30
+1. Bon identifiant et bon mot de passe : PASS - code retour 0 (0 = accepte)
+2. Mauvais mot de passe : PASS - connexion refusee
+3. Connexion anonyme : PASS - connexion refusee
+4. Publication interdite (esp32 vers fog/word) : PASS - temoin recu: oui, message interdit recu: non
+5. Abonnement interdit (vision vers edge/alert) : PASS - nodered (autorise) recoit: oui, vision (interdit) recoit: non, vision connecte: oui
+Resultat : 5/5 reussis

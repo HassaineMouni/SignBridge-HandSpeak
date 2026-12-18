@@ -1,0 +1,52 @@
+﻿mosquitto-1  | 1797602052: Info: running mosquitto as user: mosquitto.
+mosquitto-1  | 1797602052: mosquitto version 2.1.4 starting
+mosquitto-1  | 1797602052: Config loaded from /mosquitto/config/mosquitto.conf.
+mosquitto-1  | 1797602052: Bridge support available.
+mosquitto-1  | 1797602052: Persistence support available.
+mosquitto-1  | 1797602052: TLS support available.
+mosquitto-1  | 1797602052: TLS-PSK support available.
+mosquitto-1  | 1797602052: Websockets support available.
+mosquitto-1  | 1797602052: Plugin builtin-security has registered to receive 'basic-auth' events.
+mosquitto-1  | 1797602052: Plugin builtin-security has registered to receive 'acl-check' events.
+mosquitto-1  | 1797602052: Opening ipv4 listen socket on port 1883.
+mosquitto-1  | 1797602052: Opening ipv6 listen socket on port 1883.
+mosquitto-1  | 1797602052: mosquitto version 2.1.4 running
+mosquitto-1  | 1797602148: New connection from ::1:58160 on port 1883.
+mosquitto-1  | 1797602148: New client connected from ::1:58160 as auto-F2BFB31C-2099-CB45-F454-40FC688FFA1A (p4, c1, k60, u'vision').
+mosquitto-1  | 1797602148: auto-F2BFB31C-2099-CB45-F454-40FC688FFA1A 0 m2i2a/equipe26/edge/alert
+mosquitto-1  | 1797602149: New connection from ::1:58170 on port 1883.
+mosquitto-1  | 1797602149: New client connected from ::1:58170 as auto-D7C3EF42-F53E-C9E3-EF89-7CBEFCD68659 (p4, c1, k60, u'nodered').
+mosquitto-1  | 1797602149: auto-D7C3EF42-F53E-C9E3-EF89-7CBEFCD68659 0 m2i2a/equipe26/edge/alert
+mosquitto-1  | 1797602156: New connection from ::1:35434 on port 1883.
+mosquitto-1  | 1797602157: New client connected from ::1:35434 as auto-9DF462BD-95D9-4EDF-38BB-24AF74260D44 (p4, c1, k60, u'esp32').
+mosquitto-1  | 1797602157: Client auto-9DF462BD-95D9-4EDF-38BB-24AF74260D44 [::1:35434] disconnected.
+mosquitto-1  | 1797602160: Client auto-F2BFB31C-2099-CB45-F454-40FC688FFA1A [::1:58160] disconnected.
+mosquitto-1  | 1797602161: Client auto-D7C3EF42-F53E-C9E3-EF89-7CBEFCD68659 [::1:58170] disconnected.
+mosquitto-1  | 1797602311: New connection from ::1:57976 on port 1883.
+mosquitto-1  | 1797602311: New client connected from ::1:57976 as auto-502A0735-010E-D319-DBEC-AAFCE96B953A (p4, c1, k60, u'esp32').
+mosquitto-1  | 1797602311: Client auto-502A0735-010E-D319-DBEC-AAFCE96B953A [::1:57976] disconnected.
+mosquitto-1  | 1797602312: New connection from ::1:57986 on port 1883.
+mosquitto-1  | 1797602312: Client auto-39EF5C2F-D289-9F22-3E6D-7C8C1B1B4B5C [::1:57986] disconnected: not authorised.
+mosquitto-1  | 1797602312: New connection from ::1:57998 on port 1883.
+mosquitto-1  | 1797602312: Client auto-07225E4A-0398-5EA6-DE3F-EDF1F1EB78D0 [::1:57998] disconnected: not authorised.
+mosquitto-1  | 1797602313: New connection from ::1:58002 on port 1883.
+mosquitto-1  | 1797602313: New client connected from ::1:58002 as auto-350CFBF6-89D9-06B0-44EE-1EE78EBDC8D0 (p4, c1, k60, u'nodered').
+mosquitto-1  | 1797602313: auto-350CFBF6-89D9-06B0-44EE-1EE78EBDC8D0 0 m2i2a/equipe26/#
+mosquitto-1  | 1797602319: New connection from ::1:58542 on port 1883.
+mosquitto-1  | 1797602319: New client connected from ::1:58542 as auto-70A7B104-900E-CADA-11DA-6D9603F9EE84 (p4, c1, k60, u'esp32').
+mosquitto-1  | 1797602319: Client auto-70A7B104-900E-CADA-11DA-6D9603F9EE84 [::1:58542] disconnected.
+mosquitto-1  | 1797602319: New connection from ::1:58550 on port 1883.
+mosquitto-1  | 1797602319: New client connected from ::1:58550 as auto-F76941D7-E182-09F9-0EE6-8252FAB9F07C (p4, c1, k60, u'vision').
+mosquitto-1  | 1797602319: Client auto-F76941D7-E182-09F9-0EE6-8252FAB9F07C [::1:58550] disconnected.
+mosquitto-1  | 1797602329: Client auto-350CFBF6-89D9-06B0-44EE-1EE78EBDC8D0 [::1:58002] disconnected.
+mosquitto-1  | 1797602330: New connection from ::1:33404 on port 1883.
+mosquitto-1  | 1797602330: New client connected from ::1:33404 as auto-CEA5AB83-1042-EFAB-4921-AC6D54B0CD21 (p4, c1, k60, u'nodered').
+mosquitto-1  | 1797602330: auto-CEA5AB83-1042-EFAB-4921-AC6D54B0CD21 0 m2i2a/equipe26/edge/alert
+mosquitto-1  | 1797602330: New connection from ::1:33410 on port 1883.
+mosquitto-1  | 1797602330: New client connected from ::1:33410 as auto-D2B5FF7B-BBDD-C4AF-4174-A52CE485E138 (p4, c1, k60, u'vision').
+mosquitto-1  | 1797602330: auto-D2B5FF7B-BBDD-C4AF-4174-A52CE485E138 0 m2i2a/equipe26/edge/alert
+mosquitto-1  | 1797602336: New connection from ::1:54130 on port 1883.
+mosquitto-1  | 1797602336: New client connected from ::1:54130 as auto-66D6D0B0-849F-4B14-57E5-7B72A0E6A7F7 (p4, c1, k60, u'esp32').
+mosquitto-1  | 1797602336: Client auto-66D6D0B0-849F-4B14-57E5-7B72A0E6A7F7 [::1:54130] disconnected.
+mosquitto-1  | 1797602346: Client auto-CEA5AB83-1042-EFAB-4921-AC6D54B0CD21 [::1:33404] disconnected.
+mosquitto-1  | 1797602346: Client auto-D2B5FF7B-BBDD-C4AF-4174-A52CE485E138 [::1:33410] disconnected.
