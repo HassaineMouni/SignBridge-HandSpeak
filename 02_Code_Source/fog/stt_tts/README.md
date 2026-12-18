@@ -1,42 +1,25 @@
-# Essais STT et TTS sur PC (Jalon 2)
+# Services de parole STT et TTS — SignBridge (Jalon 2 & Jalon 3)
 
-Deux scripts qui testent la synthèse vocale (TTS, Windows SAPI5) et la
-reconnaissance vocale (STT, Vosk) hors ligne, et mesurent les temps de traitement.
+Ce dossier contient les essais hors ligne du **Jalon 2** (SAPI5, Vosk, Whisper) et les services temps réel connectés à MQTT pour le **Jalon 3** (chaîne A : `fog/word` → TTS ; chaîne B : micro → Vosk → `fog/text`, QoS 1).
 
 ## Fichiers
 
-- `convert_audio.py` : convertit `Recording.m4a` en `test_audio.wav` (WAV mono, 16 bits, 16 kHz) avec ffmpeg.
-- `test_stt_tts.py` : mesure le TTS et le STT (médiane de 3 essais).
+### Jalon 2 (essais hors ligne)
+- `test_convert_audio.py` : convertit `Recording.m4a` en `test_audio.wav` (WAV mono, 16 bits, 16 kHz) avec `ffmpeg`.
+- `test_stt_tts.py` : mesure le TTS (SAPI5) et le STT (Vosk) sur fichier/texte (médiane de 3 essais).
+- `test_whisper.py` : essai comparatif hors ligne avec Whisper (`tiny.en`).
 
-## Prérequis
+### Jalon 3 (services MQTT)
+- `tts_speaker.py` : écoute `fog/word` et lit les mots à voix haute via SAPI5 (`tts_delays.csv`).
+- `stt_live.py` : capture le micro, transcrit avec Vosk (`model_en/`, ignoré par Git) et publie sur `fog/text` (`stt_delays.csv`).
+- `listen.py` : utilitaire de debug qui affiche les messages `m2i2a/equipe26/#`.
+- `send_word.py` : utilitaire de test qui publie des mots sur `fog/word`.
+- `summarize.py` : calcule les statistiques (`n`, médiane, moyenne, écart-type, max) des CSV.
 
-- Windows (le TTS utilise SAPI5), Python 3 et ffmpeg : `winget install Gyan.FFmpeg`
-- Modèle Vosk anglais, à télécharger sur https://alphacephei.com/vosk/models et à décompresser
-  dans un dossier nommé `model_en` (non inclus dans le dépôt, car trop lourd).
-- Un enregistrement de ta voix nommé `Recording.m4a` dans ce dossier.
+## Variables d'environnement (broker)
 
-## Installation
-
-```
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-## Lancement
-
-```
-python convert_audio.py
-python test_stt_tts.py
-```
-
-## Résultats (médiane de 3 essais)
-
-| Test | Durée audio | Temps | RTF |
-|---|---|---|---|
-| TTS (SAPI5) | 6,38 s | 0,064 s | 0,01 |
-| STT Vosk, voix enregistrée | 6,06 s | 1,183 s | 0,20 |
-| STT Vosk, audio du TTS | 6,38 s | 1,110 s | 0,17 |
-
-RTF = temps de traitement / durée de l'audio (inférieur à 1 : plus rapide que le temps réel).
-Le chargement du modèle Vosk (2,42 s) n'est pas inclus.
+```powershell
+$env:MQTT_HOST = "broker.hivemq.com"   # puis l'adresse du broker sécurisé
+$env:MQTT_PORT = "1883"
+$env:MQTT_USER = "stt"                 # ou "tts" selon le service (ACL Mosquitto)
+$env:MQTT_PASS = "..."                 # ne jamais écrire le mot de passe dans le dépôt
