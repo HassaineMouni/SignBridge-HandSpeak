@@ -1,6 +1,6 @@
 # Jalon 3 — Edge ESP32 & Bracelet Simulé
 
-**Responsable :** LALLAOUI Ouarda (Équipe HandSpeak — n° 26)
+
 
 ## Liens Wokwi publics
 - **ESP32 Edge :** https://wokwi.com/projects/483849589680137217
