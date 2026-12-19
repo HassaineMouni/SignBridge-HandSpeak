@@ -1,0 +1,21 @@
+scenario,metrique,valeur,unite,etiquette,remarque
+S2 local,exactitude top-1 (sans seuil),92.1,%,[M],
+S2 local,F1 macro,0.942,,[M],
+S2 local,latence moyenne,104.67,ms,[M],"100 répétitions, sans MediaPipe"
+S2 local,latence écart-type,132.75,ms,[M],"100 répétitions, sans MediaPipe"
+S2 local,latence médiane,73.15,ms,[M],"100 répétitions, sans MediaPipe"
+S2 local,latence p95,166.82,ms,[M],"100 répétitions, sans MediaPipe"
+S2 local,octets échangés par prédiction,0,o,[M],aucun envoi réseau
+S2 local,taille du modèle,15.92,Mo,[M],
+S2 local,temps de chargement du modèle,8409.0,ms,[M],
+S1 cloud,exactitude top-1 (sans seuil),92.1,%,[M],vocabulaire = celui de l'API
+S1 cloud,F1 macro,0.942,,[M],vocabulaire = celui de l'API
+S1 cloud,latence moyenne,98.01,ms,[M],"100 répétitions, aller-retour HTTP"
+S1 cloud,latence écart-type,45.09,ms,[M],"100 répétitions, aller-retour HTTP"
+S1 cloud,latence médiane,81.9,ms,[M],"100 répétitions, aller-retour HTTP"
+S1 cloud,latence p95,219.02,ms,[M],"100 répétitions, aller-retour HTTP"
+S1 cloud,octets envoyés par prédiction (82 valeurs),1688,o,[M],"corps JSON, sans en-têtes HTTP"
+S1 cloud,octets reçus par prédiction,62,o,[M],
+S1 vidéo,octets d'une image JPEG (qualité 80),32807,o,[M],image 640x480
+S1 vidéo,rapport JPEG / JSON des 82 valeurs,19.4,x,[M],test de H1
+S3 edge,tout,non mesuré,,-,journal edge/word manquant (--edge-log)
