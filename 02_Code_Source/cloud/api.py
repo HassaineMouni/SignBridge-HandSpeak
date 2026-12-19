@@ -7,8 +7,10 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 MODEL_PATH = os.environ.get("MODEL_PATH", "model_optimise.joblib")
-API_VOCAB = os.environ.get("API_VOCAB", "27")
+# Vocabulaire servi : "24" (defaut, Jalon 3 : sans z, 2 et 6), "27" (Jalon 2) ou "all" (175 classes)
+API_VOCAB = os.environ.get("API_VOCAB", "24")
 VOCAB27 = set(list("0123456789") + list("bcdfghiklpruvwxyz"))
+VOCAB24 = set(list("013457" + "89") + list("bcdfghiklpruvwxy"))  # a garder identique a ALLOWED (vision)
 
 bundle = joblib.load(MODEL_PATH)
 model = bundle["model"]
@@ -16,8 +18,11 @@ encoder = bundle["label_encoder"]
 names = [str(n) for n in encoder.inverse_transform(model.classes_)]
 if API_VOCAB == "all":
     mask = np.ones(len(names), dtype=bool)
+elif API_VOCAB in ("24", "27"):
+    vocab = VOCAB24 if API_VOCAB == "24" else VOCAB27
+    mask = np.array([n in vocab for n in names])
 else:
-    mask = np.array([n in VOCAB27 for n in names])
+    raise ValueError("API_VOCAB doit valoir 24, 27 ou all (recu : %r)" % API_VOCAB)
 
 with open(MODEL_PATH, "rb") as f:
     MODEL_HASH = hashlib.sha256(f.read()).hexdigest()
