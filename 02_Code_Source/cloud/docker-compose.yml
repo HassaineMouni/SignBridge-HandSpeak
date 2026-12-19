@@ -3,6 +3,6 @@ services:
     build: .
     ports: ["8000:8000"]
     environment:
-      - API_VOCAB=27
+      - API_VOCAB=24
     volumes:
       - "../ia/model_optimise.joblib:/app/model_optimise.joblib:ro"
