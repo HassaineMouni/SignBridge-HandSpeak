@@ -172,6 +172,16 @@
         "sessionExpiry": ""
     },
     {
+        "id": "uigrp3",
+        "type": "ui_group",
+        "name": "Texte parlé (simulation OLED)",
+        "tab": "uitab",
+        "order": 3,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
         "id": "inj_c",
         "type": "inject",
         "z": "tab1",
@@ -231,7 +241,7 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "m2i2a/equipe26/edge/sensors",
-        "payload": "{\"ts\":1732100000000,\"dev\":\"esp32-box\",\"mic\":0.42,\"light\":0.8,\"accel\":0.05}",
+        "payload": "{\"ts\": 1732100000000, \"dev\": \"esp32-box\", \"mic\": 1800, \"light\": 1001, \"accelX\": 4.9, \"micNorm\": 0.44, \"lightNorm\": 0.244}",
         "payloadType": "json",
         "x": 350,
         "y": 560,
@@ -267,7 +277,8 @@
         "y": 520,
         "wires": [
             [
-                "g_mic"
+                "g_mic",
+                "chart_mic"
             ]
         ]
     },
@@ -632,7 +643,7 @@
         "type": "debug",
         "z": "tab1",
         "name": "résultat SQL",
-        "active": true,
+        "active": false,
         "tosidebar": true,
         "console": false,
         "tostatus": false,
@@ -737,8 +748,8 @@
         "targetType": "full",
         "statusVal": "",
         "statusType": "auto",
-        "x": 930,
-        "y": 1040,
+        "x": 1300,
+        "y": 1960,
         "wires": []
     },
     {
@@ -822,7 +833,371 @@
         ]
     },
     {
-        "id": "mq_alert",
+        "id": "inj_cnt",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Compter les messages par topic",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 630,
+        "y": 1460,
+        "wires": [
+            [
+                "sql_cnt"
+            ]
+        ]
+    },
+    {
+        "id": "sql_cnt",
+        "type": "sqlite",
+        "z": "tab1",
+        "mydb": "db1",
+        "sqlquery": "fixed",
+        "sql": "SELECT topic, COUNT(*) AS n FROM messages GROUP BY topic ORDER BY n DESC;",
+        "name": "compter",
+        "x": 900,
+        "y": 1480,
+        "wires": [
+            [
+                "dbg1"
+            ]
+        ]
+    },
+    {
+        "id": "inj_clean",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Nettoyer : garder seulement equipe26",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 630,
+        "y": 1540,
+        "wires": [
+            [
+                "sql_clean"
+            ]
+        ]
+    },
+    {
+        "id": "sql_clean",
+        "type": "sqlite",
+        "z": "tab1",
+        "mydb": "db1",
+        "sqlquery": "fixed",
+        "sql": "DELETE FROM messages WHERE topic NOT LIKE 'm2i2a/equipe26/%';",
+        "name": "nettoyer",
+        "x": 900,
+        "y": 1540,
+        "wires": [
+            [
+                "dbg1"
+            ]
+        ]
+    },
+    {
+        "id": "mq_text",
+        "type": "mqtt in",
+        "z": "tab1",
+        "name": "STT : texte parlé",
+        "topic": "m2i2a/equipe26/fog/text",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "mqttb",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 460,
+        "y": 1600,
+        "wires": [
+            [
+                "f_text",
+                "trg_clr"
+            ]
+        ]
+    },
+    {
+        "id": "inj_ft1",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Faux texte (partiel)",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "m2i2a/equipe26/fog/text",
+        "payload": "{\"ts\":1732100000000,\"word\":\"hello\",\"final\":false}",
+        "payloadType": "json",
+        "x": 450,
+        "y": 1660,
+        "wires": [
+            [
+                "f_text",
+                "trg_clr"
+            ]
+        ]
+    },
+    {
+        "id": "inj_ft2",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Faux texte (phrase finale)",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "m2i2a/equipe26/fog/text",
+        "payload": "{\"ts\":1732100000000,\"word\":\"hello how are you\",\"final\":true}",
+        "payloadType": "json",
+        "x": 470,
+        "y": 1720,
+        "wires": [
+            [
+                "f_text",
+                "trg_clr"
+            ]
+        ]
+    },
+    {
+        "id": "f_text",
+        "type": "function",
+        "z": "tab1",
+        "name": "mot en grand + liste",
+        "func": "let p = msg.payload;\nif (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = { word: p, final: true }; } }\nconst w = (p && (p.word || p.text)) || '';\nlet list = flow.get('oledList') || [];\nif (p && p.final === true && w) { list.push(w); if (list.length > 8) list.shift(); flow.set('oledList', list); }\nmsg.big = w;\nmsg.list = list.join(' | ');\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 1630,
+        "wires": [
+            [
+                "tpl_text"
+            ]
+        ]
+    },
+    {
+        "id": "trg_clr",
+        "type": "trigger",
+        "z": "tab1",
+        "name": "vider après 10 s sans texte",
+        "op1": "",
+        "op2": "clear",
+        "op1type": "nul",
+        "op2type": "str",
+        "duration": "10",
+        "extend": true,
+        "overrideDelay": false,
+        "units": "s",
+        "reset": "",
+        "bytopic": "all",
+        "outputs": 1,
+        "x": 750,
+        "y": 1690,
+        "wires": [
+            [
+                "f_clear"
+            ]
+        ]
+    },
+    {
+        "id": "f_clear",
+        "type": "function",
+        "z": "tab1",
+        "name": "effacer l'affichage",
+        "func": "flow.set('oledList', []);\nmsg.big = '';\nmsg.list = '';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 980,
+        "y": 1690,
+        "wires": [
+            [
+                "tpl_text"
+            ]
+        ]
+    },
+    {
+        "id": "tpl_text",
+        "type": "ui_template",
+        "z": "tab1",
+        "group": "uigrp3",
+        "name": "Texte parlé",
+        "order": 1,
+        "width": 6,
+        "height": 3,
+        "format": "<div style=\"font-size:40px;font-weight:bold;min-height:50px\">{{msg.big}}</div>\n<div style=\"margin-top:8px;font-size:16px\">{{msg.list}}</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1180,
+        "y": 1650,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "mq_drift",
+        "type": "mqtt in",
+        "z": "tab1",
+        "name": "Vision : dérive",
+        "topic": "m2i2a/equipe26/fog/drift",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "mqttb",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 450,
+        "y": 1800,
+        "wires": [
+            [
+                "f_drift",
+                "trg_drift",
+                "f_log"
+            ]
+        ]
+    },
+    {
+        "id": "inj_fd",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Fausse dérive",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "m2i2a/equipe26/fog/drift",
+        "payload": "{\"ts\":1732100000000,\"conf_moy\":0.41}",
+        "payloadType": "json",
+        "x": 440,
+        "y": 1860,
+        "wires": [
+            [
+                "f_drift",
+                "trg_drift",
+                "f_log"
+            ]
+        ]
+    },
+    {
+        "id": "f_drift",
+        "type": "function",
+        "z": "tab1",
+        "name": "texte dérive",
+        "func": "const c = (msg.payload && msg.payload.conf_moy !== undefined) ? Number(msg.payload.conf_moy).toFixed(2) : '?';\nmsg.payload = 'DÉRIVE DÉTECTÉE (confiance moyenne ' + c + ')';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 700,
+        "y": 1800,
+        "wires": [
+            [
+                "t_drift"
+            ]
+        ]
+    },
+    {
+        "id": "trg_drift",
+        "type": "trigger",
+        "z": "tab1",
+        "name": "éteindre après 30 s sans dérive",
+        "op1": "",
+        "op2": "Aucune dérive détectée",
+        "op1type": "nul",
+        "op2type": "str",
+        "duration": "30",
+        "extend": true,
+        "overrideDelay": false,
+        "units": "s",
+        "reset": "",
+        "bytopic": "all",
+        "outputs": 1,
+        "x": 730,
+        "y": 1860,
+        "wires": [
+            [
+                "t_drift"
+            ]
+        ]
+    },
+    {
+        "id": "t_drift",
+        "type": "ui_text",
+        "z": "tab1",
+        "group": "uigrp2",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Dérive",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "x": 980,
+        "y": 1830,
+        "wires": []
+    },
+    {
+        "id": "5fe61c9c2c564362",
         "type": "mqtt in",
         "z": "tab1",
         "name": "ESP32 : alerte",
@@ -834,18 +1209,16 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 370,
-        "y": 1340,
+        "x": 530,
+        "y": 2000,
         "wires": [
             [
-                "f_alert",
-                "f_log",
-                "f_cmd"
+                "f_dd_alert"
             ]
         ]
     },
     {
-        "id": "mq_word",
+        "id": "52f23e55856110e3",
         "type": "mqtt in",
         "z": "tab1",
         "name": "Vision : mot reconnu",
@@ -857,13 +1230,128 @@
         "rap": true,
         "rh": 0,
         "inputs": 0,
-        "x": 370,
-        "y": 1400,
+        "x": 530,
+        "y": 2060,
+        "wires": [
+            [
+                "f_dd_word"
+            ]
+        ]
+    },
+    {
+        "id": "f_dd_alert",
+        "type": "function",
+        "z": "tab1",
+        "name": "dédupliquer (ts) alerte",
+        "func": "const ts = msg.payload && msg.payload.ts;\nif (ts === undefined) return msg;          // pas de ts : pas de déduplication\nlet seen = context.get('seen') || [];\nif (seen.indexOf(ts) !== -1) return null;   // même ts déjà reçu : doublon QoS 1\nseen.push(ts);\nif (seen.length > 50) seen.shift();\ncontext.set('seen', seen);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 2030,
+        "wires": [
+            [
+                "f_alert",
+                "f_log",
+                "f_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "f_dd_word",
+        "type": "function",
+        "z": "tab1",
+        "name": "dédupliquer (ts) mot",
+        "func": "const ts = msg.payload && msg.payload.ts;\nif (ts === undefined) return msg;\nlet seen = context.get('seen') || [];\nif (seen.indexOf(ts) !== -1) return null;\nseen.push(ts);\nif (seen.length > 50) seen.shift();\ncontext.set('seen', seen);\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 2090,
         "wires": [
             [
                 "c_word",
                 "f_log"
             ]
+        ]
+    },
+    {
+        "id": "inj_dup",
+        "type": "inject",
+        "z": "tab1",
+        "name": "Test doublon (cliquer 2 fois)",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "m2i2a/equipe26/edge/alert",
+        "payload": "{\"ts\":1732100000003,\"dev\":\"esp32-box\",\"speech\":true,\"level\":0.71}",
+        "payloadType": "json",
+        "x": 550,
+        "y": 1960,
+        "wires": [
+            [
+                "f_dd_alert"
+            ]
+        ]
+    },
+    {
+        "id": "chart_mic",
+        "type": "ui_chart",
+        "z": "tab1",
+        "name": "",
+        "group": "uigrp",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "label": "Historique du micro (5 dernières minutes)",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "En attente de mesures…",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "4095",
+        "removeOlder": "5",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 1000,
+        "y": 660,
+        "wires": [
+            []
         ]
     }
 ]
