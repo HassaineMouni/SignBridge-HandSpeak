@@ -13,6 +13,7 @@ L'ESP32 est simulé sous Wokwi ; le script de vision tourne sur un PC avec une v
 - Dépôt : https://github.com/HassaineMouni/SignBridge-HandSpeak
 - Simulation Wokwi (publique) : https://wokwi.com/projects/481466926377402369
 - Lien direct de la simulation Wokwi : https://wokwi.com/projects/481466926377402369
+- lien simulation wokwi "bracelet" : https://wokwi.com/projects/483856925881245697
 
 ## Ce qui est livré au Jalon 3
 
