@@ -44,6 +44,8 @@ def predict_restricted(landmarks, thr=THRESHOLD):
     if BACKEND is None:
         init_backend("local")
     word, conf = BACKEND.classify(features82(landmarks))
+    if conf is None:   # API cloud injoignable
+        return None, 0.0, 0.0
     return (word if (word is not None and conf >= thr) else None), conf, 0.0
 
 
@@ -84,12 +86,16 @@ def run_webcam(c, dm=None, calib_s=0):
         if res.multi_hand_landmarks:
             lm = res.multi_hand_landmarks[0]
             raw, conf = BACKEND.classify(features82(lm.landmark))
+            api_ok = conf is not None      # None = API cloud injoignable : image ignorée
+            if not api_ok:
+                raw, conf = None, 0.0
             word = raw if (raw is not None and conf >= THRESHOLD) else None
-            confs.append(conf)
-            if dm is not None:
-                m = dm.update(conf)
-                if m:
-                    publish_drift(c, m)
+            if api_ok:
+                confs.append(conf)
+                if dm is not None:
+                    m = dm.update(conf)
+                    if m:
+                        publish_drift(c, m)
             mp.solutions.drawing_utils.draw_landmarks(
                 frame, lm, mp.solutions.hands.HAND_CONNECTIONS)
         else:
@@ -127,6 +133,8 @@ def run_image(c, path):
     if not res.multi_hand_landmarks:
         print("Aucune main détectée"); return
     raw, conf = BACKEND.classify(features82(res.multi_hand_landmarks[0].landmark))
+    if conf is None:
+        raise SystemExit("API cloud injoignable")
     word = raw if (raw is not None and conf >= THRESHOLD) else None
     print("Prédiction :", word, round(conf, 2), f"({BACKEND.name})")
     if word:

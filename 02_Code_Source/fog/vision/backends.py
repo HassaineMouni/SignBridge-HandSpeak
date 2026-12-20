@@ -47,16 +47,28 @@ class CloudBackend:
     la comparaison S1 / S2 est faussée."""
     name = "cloud"
 
-    def __init__(self, url, timeout=5):
+    def __init__(self, url, timeout=3):
         import requests
         self.url, self.timeout, self.requests = url.rstrip("/"), timeout, requests
+        self.errors, self.down = 0, False   # robustesse : une API en panne ne doit pas arrêter la vision
 
     def classify(self, x):
-        r = self.requests.post(self.url + "/predict",
-                               json={"features": [float(v) for v in np.asarray(x).reshape(-1)]},
-                               timeout=self.timeout)
-        r.raise_for_status()
-        j = r.json()
+        """Renvoie (None, None) si l'API ne répond pas : l'appelant ignore l'image (ni mot, ni dérive)."""
+        try:
+            r = self.requests.post(self.url + "/predict",
+                                   json={"features": [float(v) for v in np.asarray(x).reshape(-1)]},
+                                   timeout=self.timeout)
+            r.raise_for_status()
+            j = r.json()
+        except (self.requests.exceptions.RequestException, ValueError) as e:
+            self.errors += 1
+            if not self.down or self.errors % 20 == 0:
+                print(f"[CLOUD] API injoignable ({type(e).__name__}) : {self.errors} échec(s), image ignorée", flush=True)
+            self.down = True
+            return None, None
+        if self.down:
+            print(f"[CLOUD] API de nouveau joignable après {self.errors} échec(s)", flush=True)
+            self.down = False
         # même règle que LocalBackend : masse sur le vocabulaire < MIN_MASS -> pas de réponse
         if j.get("mass") is not None and float(j["mass"]) < MIN_MASS:
             return None, 0.0
