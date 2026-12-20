@@ -1,0 +1,9 @@
+2026-12-20T16:59:25.396 | m2i2a/equipe26/fog/word | {"ts": 1797782366264, "word": "b", "conf": 0.67}
+2026-12-20T16:59:27.554 | m2i2a/equipe26/fog/word | {"ts": 1797782368371, "word": "b", "conf": 0.76}
+2026-12-20T16:59:30.477 | m2i2a/equipe26/fog/word | {"ts": 1797782371412, "word": "3", "conf": 0.7}
+2026-12-20T16:59:35.457 | m2i2a/equipe26/fog/word | {"ts": 1797782373459, "word": "3", "conf": 0.52}
+2026-12-20T16:59:35.618 | m2i2a/equipe26/fog/word | {"ts": 1797782375581, "word": "3", "conf": 0.52}
+2026-12-20T17:00:19.114 | m2i2a/equipe26/fog/drift | {"ts": 1797782419984, "state": "drift", "conf_moy": 0.5, "baseline": 0.631}
+2026-12-20T17:00:27.653 | m2i2a/equipe26/fog/word | {"ts": 1797782428443, "word": "3", "conf": 0.48}
+2026-12-20T17:00:45.348 | m2i2a/equipe26/fog/word | {"ts": 1797782446251, "word": "3", "conf": 0.54}
+2026-12-20T17:00:47.509 | m2i2a/equipe26/fog/word | {"ts": 1797782448375, "word": "3", "conf": 0.57}

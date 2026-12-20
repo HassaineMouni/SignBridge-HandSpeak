@@ -1,0 +1,107 @@
+2026-12-20T18:05:56.734 | m2i2a/equipe26/fog/word | {"ts": 1797786357517, "word": "h", "conf": 0.66}
+2026-12-20T18:06:02.176 | m2i2a/equipe26/fog/text | {"ts": 1797786362891, "word": "thanks", "final": false}
+2026-12-20T18:06:02.251 | m2i2a/equipe26/fog/text | {"ts": 1797786362893, "word": "", "text": "thanks", "final": true}
+2026-12-20T18:06:04.018 | m2i2a/equipe26/fog/text | {"ts": 1797786364551, "word": "his", "final": false}
+2026-12-20T18:06:04.939 | m2i2a/equipe26/fog/text | {"ts": 1797786365530, "word": "", "text": "his", "final": true}
+2026-12-20T18:06:08.318 | m2i2a/equipe26/fog/text | {"ts": 1797786369042, "word": "the", "final": false}
+2026-12-20T18:06:08.933 | m2i2a/equipe26/fog/text | {"ts": 1797786369619, "word": "in", "final": false}
+2026-12-20T18:06:09.148 | m2i2a/equipe26/fog/text | {"ts": 1797786369620, "word": "the", "final": false}
+2026-12-20T18:06:09.213 | m2i2a/equipe26/fog/text | {"ts": 1797786369769, "word": "", "text": "in simpson", "final": true}
+2026-12-20T18:06:13.482 | m2i2a/equipe26/fog/text | {"ts": 1797786374264, "word": "anything", "final": false}
+2026-12-20T18:06:13.702 | m2i2a/equipe26/fog/text | {"ts": 1797786374265, "word": "", "text": "anything", "final": true}
+2026-12-20T18:06:15.302 | m2i2a/equipe26/fog/word | {"ts": 1797786376007, "word": "b", "conf": 0.66}
+2026-12-20T18:06:16.817 | m2i2a/equipe26/fog/text | {"ts": 1797786377540, "word": "be", "final": false}
+2026-12-20T18:06:17.329 | m2i2a/equipe26/fog/text | {"ts": 1797786377999, "word": "", "text": "me", "final": true}
+2026-12-20T18:06:17.484 | m2i2a/equipe26/fog/word | {"ts": 1797786378130, "word": "b", "conf": 0.75}
+2026-12-20T18:06:18.764 | m2i2a/equipe26/fog/text | {"ts": 1797786379533, "word": "they", "final": false}
+2026-12-20T18:06:19.585 | m2i2a/equipe26/fog/text | {"ts": 1797786380247, "word": "", "text": "me", "final": true}
+2026-12-20T18:06:22.852 | m2i2a/equipe26/fog/word | {"ts": 1797786383634, "word": "4", "conf": 0.54}
+2026-12-20T18:06:23.781 | m2i2a/equipe26/fog/text | {"ts": 1797786384533, "word": "yeah", "final": false}
+2026-12-20T18:06:24.498 | m2i2a/equipe26/fog/text | {"ts": 1797786385252, "word": "", "text": "yeah", "final": true}
+2026-12-20T18:06:25.317 | m2i2a/equipe26/fog/word | {"ts": 1797786385890, "word": "4", "conf": 0.55}
+2026-12-20T18:06:26.563 | m2i2a/equipe26/fog/text | {"ts": 1797786387279, "word": "yeah", "final": false}
+2026-12-20T18:06:26.803 | m2i2a/equipe26/fog/text | {"ts": 1797786387515, "word": "", "text": "yeah", "final": true}
+2026-12-20T18:06:29.720 | m2i2a/equipe26/fog/word | {"ts": 1797786390194, "word": "i", "conf": 0.83}
+2026-12-20T18:06:31.511 | m2i2a/equipe26/fog/word | {"ts": 1797786392277, "word": "i", "conf": 0.94}
+2026-12-20T18:06:32.588 | m2i2a/equipe26/fog/text | {"ts": 1797786393246, "word": "a", "final": false}
+2026-12-20T18:06:33.611 | m2i2a/equipe26/fog/text | {"ts": 1797786393993, "word": "", "text": "a", "final": true}
+2026-12-20T18:06:33.695 | m2i2a/equipe26/fog/word | {"ts": 1797786394361, "word": "i", "conf": 0.71}
+2026-12-20T18:06:36.172 | m2i2a/equipe26/fog/word | {"ts": 1797786396753, "word": "y", "conf": 0.79}
+2026-12-20T18:06:37.876 | m2i2a/equipe26/fog/text | {"ts": 1797786398091, "word": "a", "final": false}
+2026-12-20T18:06:37.980 | m2i2a/equipe26/fog/text | {"ts": 1797786398093, "word": "guy", "final": false}
+2026-12-20T18:06:37.980 | m2i2a/equipe26/fog/text | {"ts": 1797786398560, "word": "like", "final": false}
+2026-12-20T18:06:38.527 | m2i2a/equipe26/fog/text | {"ts": 1797786399255, "word": "", "text": "a guy like", "final": true}
+2026-12-20T18:06:41.032 | m2i2a/equipe26/fog/text | {"ts": 1797786401811, "word": "doing", "final": false}
+2026-12-20T18:06:41.599 | m2i2a/equipe26/fog/text | {"ts": 1797786402257, "word": "", "text": "doing", "final": true}
+2026-12-20T18:06:52.665 | m2i2a/equipe26/fog/text | {"ts": 1797786413411, "word": "a", "final": false}
+2026-12-20T18:06:52.758 | m2i2a/equipe26/fog/text | {"ts": 1797786413412, "word": "hint", "final": false}
+2026-12-20T18:06:52.758 | m2i2a/equipe26/fog/text | {"ts": 1797786413413, "word": "hint", "final": false}
+2026-12-20T18:06:53.775 | m2i2a/equipe26/fog/text | {"ts": 1797786414148, "word": "photos", "final": false}
+2026-12-20T18:06:53.908 | m2i2a/equipe26/fog/text | {"ts": 1797786414612, "word": "", "text": "the him his authentic", "final": true}
+2026-12-20T18:07:17.747 | m2i2a/equipe26/fog/word | {"ts": 1797786438370, "word": "b", "conf": 0.87}
+2026-12-20T18:07:19.384 | m2i2a/equipe26/fog/text | {"ts": 1797786439983, "word": "they", "final": false}
+2026-12-20T18:07:19.675 | m2i2a/equipe26/fog/word | {"ts": 1797786440421, "word": "b", "conf": 0.86}
+2026-12-20T18:07:19.783 | m2i2a/equipe26/fog/text | {"ts": 1797786440534, "word": "", "text": "the", "final": true}
+2026-12-20T18:07:22.583 | m2i2a/equipe26/fog/word | {"ts": 1797786443016, "word": "i", "conf": 0.92}
+2026-12-20T18:07:23.276 | m2i2a/equipe26/fog/text | {"ts": 1797786444001, "word": "a", "final": false}
+2026-12-20T18:07:24.109 | m2i2a/equipe26/fog/text | {"ts": 1797786444750, "word": "", "text": "a", "final": true}
+2026-12-20T18:07:24.526 | m2i2a/equipe26/fog/word | {"ts": 1797786445272, "word": "i", "conf": 0.92}
+2026-12-20T18:07:25.734 | m2i2a/equipe26/fog/text | {"ts": 1797786446269, "word": "a", "final": false}
+2026-12-20T18:07:26.348 | m2i2a/equipe26/fog/text | {"ts": 1797786447002, "word": "", "text": "a", "final": true}
+2026-12-20T18:07:26.531 | m2i2a/equipe26/fog/word | {"ts": 1797786447321, "word": "y", "conf": 0.48}
+2026-12-20T18:07:27.725 | m2i2a/equipe26/fog/text | {"ts": 1797786448509, "word": "he", "final": false}
+2026-12-20T18:07:28.004 | m2i2a/equipe26/fog/text | {"ts": 1797786448784, "word": "guy", "final": false}
+2026-12-20T18:07:28.396 | m2i2a/equipe26/fog/text | {"ts": 1797786449008, "word": "like", "final": false}
+2026-12-20T18:07:28.806 | m2i2a/equipe26/fog/text | {"ts": 1797786449532, "word": "", "text": "a guy like", "final": true}
+2026-12-20T18:07:28.893 | m2i2a/equipe26/fog/word | {"ts": 1797786449686, "word": "y", "conf": 0.55}
+2026-12-20T18:07:30.257 | m2i2a/equipe26/fog/text | {"ts": 1797786450751, "word": "he", "final": false}
+2026-12-20T18:07:30.371 | m2i2a/equipe26/fog/text | {"ts": 1797786451012, "word": "guy", "final": false}
+2026-12-20T18:07:30.482 | m2i2a/equipe26/fog/text | {"ts": 1797786451253, "word": "like", "final": false}
+2026-12-20T18:07:30.751 | m2i2a/equipe26/fog/word | {"ts": 1797786451474, "word": "b", "conf": 0.77}
+2026-12-20T18:07:31.775 | m2i2a/equipe26/fog/text | {"ts": 1797786452260, "word": "", "text": "a guy like", "final": true}
+2026-12-20T18:07:31.952 | m2i2a/equipe26/fog/text | {"ts": 1797786452747, "word": "the", "final": false}
+2026-12-20T18:07:33.107 | m2i2a/equipe26/fog/word | {"ts": 1797786453625, "word": "b", "conf": 0.76}
+2026-12-20T18:07:33.221 | m2i2a/equipe26/fog/text | {"ts": 1797786453750, "word": "", "text": "the", "final": true}
+2026-12-20T18:07:34.028 | m2i2a/equipe26/fog/text | {"ts": 1797786454765, "word": "the", "final": false}
+2026-12-20T18:07:34.766 | m2i2a/equipe26/fog/text | {"ts": 1797786455508, "word": "", "text": "the", "final": true}
+2026-12-20T18:07:35.155 | m2i2a/equipe26/fog/word | {"ts": 1797786455900, "word": "b", "conf": 0.66}
+2026-12-20T18:07:36.227 | m2i2a/equipe26/fog/text | {"ts": 1797786457004, "word": "the", "final": false}
+2026-12-20T18:07:37.305 | m2i2a/equipe26/fog/text | {"ts": 1797786458002, "word": "", "text": "the", "final": true}
+2026-12-20T18:07:37.375 | m2i2a/equipe26/fog/word | {"ts": 1797786457827, "word": "4", "conf": 0.61}
+2026-12-20T18:07:38.534 | m2i2a/equipe26/fog/text | {"ts": 1797786459295, "word": "yeah", "final": false}
+2026-12-20T18:07:39.046 | m2i2a/equipe26/fog/text | {"ts": 1797786459803, "word": "", "text": "yeah", "final": true}
+2026-12-20T18:07:39.865 | m2i2a/equipe26/fog/word | {"ts": 1797786460125, "word": "4", "conf": 0.64}
+2026-12-20T18:07:41.914 | m2i2a/equipe26/fog/text | {"ts": 1797786462260, "word": "jack", "final": false}
+2026-12-20T18:07:42.221 | m2i2a/equipe26/fog/text | {"ts": 1797786462769, "word": "", "text": "jack", "final": true}
+2026-12-20T18:07:44.884 | m2i2a/equipe26/fog/word | {"ts": 1797786465635, "word": "3", "conf": 0.53}
+2026-12-20T18:07:46.726 | m2i2a/equipe26/fog/text | {"ts": 1797786467369, "word": "talk", "final": false}
+2026-12-20T18:07:46.892 | m2i2a/equipe26/fog/word | {"ts": 1797786467666, "word": "3", "conf": 0.49}
+2026-12-20T18:07:46.963 | m2i2a/equipe26/fog/text | {"ts": 1797786467752, "word": "", "text": "clock", "final": true}
+2026-12-20T18:07:48.262 | m2i2a/equipe26/fog/text | {"ts": 1797786469057, "word": "claw", "final": false}
+2026-12-20T18:07:49.188 | m2i2a/equipe26/fog/text | {"ts": 1797786470004, "word": "", "text": "claw", "final": true}
+2026-12-20T18:07:49.697 | m2i2a/equipe26/fog/word | {"ts": 1797786470378, "word": "k", "conf": 0.65}
+2026-12-20T18:07:50.413 | m2i2a/equipe26/fog/drift | {"ts": 1797786471099, "state": "drift", "conf_moy": 0.501, "baseline": 0.631}
+2026-12-20T18:07:51.027 | m2i2a/equipe26/fog/text | {"ts": 1797786471757, "word": "how", "final": false}
+2026-12-20T18:07:51.847 | m2i2a/equipe26/fog/text | {"ts": 1797786472500, "word": "", "text": "how", "final": true}
+2026-12-20T18:08:30.247 | m2i2a/equipe26/fog/text | {"ts": 1797786511022, "word": "hello", "final": false}
+2026-12-20T18:08:30.964 | m2i2a/equipe26/fog/text | {"ts": 1797786511748, "word": "", "text": "hello", "final": true}
+2026-12-20T18:08:35.264 | m2i2a/equipe26/fog/text | {"ts": 1797786515996, "word": "how", "final": false}
+2026-12-20T18:08:36.391 | m2i2a/equipe26/fog/text | {"ts": 1797786517020, "word": "are", "final": false}
+2026-12-20T18:08:37.415 | m2i2a/equipe26/fog/text | {"ts": 1797786518013, "word": "you", "final": false}
+2026-12-20T18:08:38.034 | m2i2a/equipe26/fog/text | {"ts": 1797786518745, "word": "", "text": "how are you", "final": true}
+2026-12-20T18:08:38.745 | m2i2a/equipe26/fog/text | {"ts": 1797786519520, "word": "though", "final": false}
+2026-12-20T18:08:38.831 | m2i2a/equipe26/fog/text | {"ts": 1797786519520, "word": "in", "final": false}
+2026-12-20T18:08:39.771 | m2i2a/equipe26/fog/text | {"ts": 1797786520507, "word": "", "text": "though darwin", "final": true}
+2026-12-20T18:08:42.024 | m2i2a/equipe26/fog/text | {"ts": 1797786522786, "word": "hello", "final": false}
+2026-12-20T18:08:43.185 | m2i2a/equipe26/fog/text | {"ts": 1797786523996, "word": "", "text": "hello", "final": true}
+2026-12-20T18:08:45.095 | m2i2a/equipe26/fog/text | {"ts": 1797786525756, "word": "oh", "final": false}
+2026-12-20T18:08:46.119 | m2i2a/equipe26/fog/text | {"ts": 1797786526775, "word": "are", "final": false}
+2026-12-20T18:08:46.836 | m2i2a/equipe26/fog/text | {"ts": 1797786527509, "word": "you", "final": false}
+2026-12-20T18:08:47.656 | m2i2a/equipe26/fog/text | {"ts": 1797786528294, "word": "doing", "final": false}
+2026-12-20T18:08:48.270 | m2i2a/equipe26/fog/text | {"ts": 1797786528998, "word": "", "text": "how are you doing", "final": true}
+2026-12-20T18:08:50.011 | m2i2a/equipe26/fog/text | {"ts": 1797786530767, "word": "hello", "final": false}
+2026-12-20T18:08:51.137 | m2i2a/equipe26/fog/text | {"ts": 1797786531747, "word": "", "text": "hello", "final": true}
+2026-12-20T18:08:52.366 | m2i2a/equipe26/fog/text | {"ts": 1797786533002, "word": "how", "final": false}
+2026-12-20T18:08:52.900 | m2i2a/equipe26/fog/text | {"ts": 1797786533530, "word": "are", "final": false}
+2026-12-20T18:08:53.798 | m2i2a/equipe26/fog/text | {"ts": 1797786534500, "word": "you", "final": false}
+2026-12-20T18:08:54.311 | m2i2a/equipe26/fog/text | {"ts": 1797786535008, "word": "doing", "final": false}
