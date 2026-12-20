@@ -6,18 +6,19 @@ Master 2 I2A, UMBB – Module Systèmes embarqués et IoT (Dr. Djerbi) – 2026-
 
 - **Chaîne A** : signes vers mot (webcam, MediaPipe, Random Forest, publication MQTT sur `fog/word`), avec un détecteur de dérive de la confiance (`fog/drift`).
 - **Chaîne B** : voix vers texte (STT Vosk en direct publié sur `fog/text`, affiché sur le tableau de bord Node-RED qui simule l'écran OLED) ; synthèse vocale (TTS) des mots reconnus.
-- **Chaîne C** : alerte de parole détectée par l'ESP32 (`edge/alert`), qui déclenche via Node-RED une commande sur `bracelet/cmd`.
+- **Chaîne C** : alerte de parole détectée par l'ESP32 (`edge/alert`), qui déclenche via Node-RED une commande sur `bracelet/cmd` ; un bracelet simulé sous Wokwi (ESP32 avec LED et buzzer) reçoit cette commande et s'active (captures dans `03_Simulation/jalon3_edge_bracelet/`).
 
 L'ESP32 est simulé sous Wokwi ; le script de vision tourne sur un PC avec une vraie webcam. Seuls des coordonnées et des mots circulent sur le réseau, jamais la vidéo.
 
 - Dépôt : https://github.com/HassaineMouni/SignBridge-HandSpeak
 - Simulation Wokwi (publique) : https://wokwi.com/projects/481466926377402369
+- Lien direct de la simulation Wokwi : https://wokwi.com/projects/481466926377402369
 
 ## Ce qui est livré au Jalon 3
 
 | Module | Livrables | Où |
 |---|---|---|
-| Edge (ESP32) | Firmware FreeRTOS, alerte en QoS 1, champ `ts`, modèle Edge exécuté sur des vecteurs de test rejoués (messages `edge/word`) | `02_Code_Source/edge/` |
+| Edge (ESP32) | Firmware FreeRTOS, alerte en QoS 1, champ `ts`, modèle Edge exécuté sur des vecteurs de test rejoués (messages `edge/word`), bracelet simulé (LED et buzzer) | `02_Code_Source/edge/` et `03_Simulation/jalon3_edge_bracelet/` |
 | Broker MQTT | Mosquitto sous Docker avec mots de passe et règles d'accès, tests de sécurité, journaux | `02_Code_Source/fog/` (`config/`, `SECURITE_BROKER.md`, `test_securite.py`) et `03_Simulation/preuves/` |
 | Vision (Fog) | Script de vision, backends de classification, détecteur de dérive, jeu de test webcam, banc de mesure | `02_Code_Source/fog/vision/` et `04_Donnees/` |
 | Parole (Fog) | STT en direct (`stt_live.py`), TTS (`tts_speaker.py`), mesures de délais | `02_Code_Source/fog/stt_tts/` |
@@ -153,6 +154,7 @@ Deux enregistrements indépendants des messages MQTT (`m2i2a/equipe26/#`) sont d
 | `preuves/journal_test_complet_mouni_20dec.txt` | HASSAINE Mouni | 18:36 à 18:41 | 165 messages, six topics |
 | `preuves/journal_final_samia_20dec.txt` | SEFSAF Samia | 18:36 à 18:56 | 386 messages, six topics |
 | `capture_test_complet_20dec.png` | HASSAINE Mouni | 18:13 | Tableau de bord : capteurs, alerte, mot reconnu, texte parlé, dérive |
+| `jalon3_edge_bracelet/` | LALLAOUI Ouarda | – | Captures : circuit Edge, inférence Edge, bracelet simulé et réception de `bracelet/cmd`, messages sur le broker, utilisation Flash et RAM |
 
 On y voit l'alerte de l'ESP32 suivie, environ 150 ms plus tard, de la commande `bracelet/cmd` publiée par Node-RED. Les modules n'ont pas tous publié pendant toute la durée de chaque enregistrement.
 
