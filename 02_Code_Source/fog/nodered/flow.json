@@ -1353,5 +1353,248 @@
         "wires": [
             []
         ]
+    },
+    {
+        "id": "uigrp4",
+        "type": "ui_group",
+        "name": "État des couches",
+        "tab": "uitab",
+        "order": 4,
+        "disp": true,
+        "width": "6",
+        "collapse": false
+    },
+    {
+        "id": "mq_all",
+        "type": "mqtt in",
+        "z": "tab1",
+        "name": "écouter tout (état des couches)",
+        "topic": "m2i2a/equipe26/#",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "mqttb",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 330,
+        "y": 2200,
+        "wires": [
+            [
+                "f_last"
+            ]
+        ]
+    },
+    {
+        "id": "f_last",
+        "type": "function",
+        "z": "tab1",
+        "name": "mémoriser le dernier message",
+        "func": "// memorise l'heure du dernier message de chaque couche\nconst t = (msg.topic || '').replace('m2i2a/equipe26/', '');\nconst now = Date.now();\nconst couche = {\n  'edge/sensors': 'esp32', 'edge/alert': 'esp32', 'edge/word': 'esp32',\n  'fog/word': 'vision', 'fog/drift': 'vision',\n  'fog/text': 'stt',\n  'bracelet/cmd': 'bracelet'\n};\nlet last = flow.get('last') || {};\nlast.broker = now;\nif (couche[t]) last[couche[t]] = now;\nflow.set('last', last);\nif (t === 'fog/drift' && msg.payload) {\n  flow.set('derive', { state: msg.payload.state, conf: msg.payload.conf_moy });\n}\nif (t === 'fog/word' && msg.payload && msg.payload.conf !== undefined) {\n  return { topic: 'confiance', payload: Number(msg.payload.conf) };\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 640,
+        "y": 2200,
+        "wires": [
+            [
+                "chart_conf"
+            ]
+        ]
+    },
+    {
+        "id": "inj_etat",
+        "type": "inject",
+        "z": "tab1",
+        "name": "toutes les 5 s",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "2",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 330,
+        "y": 2280,
+        "wires": [
+            [
+                "f_etat"
+            ]
+        ]
+    },
+    {
+        "id": "f_etat",
+        "type": "function",
+        "z": "tab1",
+        "name": "calculer l'état des couches",
+        "func": "// calcule l'age de chaque couche et la couleur du voyant (vert / orange / rouge)\nconst last = flow.get('last') || {};\nconst now = Date.now();\n// [seuil vert en s, seuil orange en s] : une couche pilotee par des evenements\n// (parole, alerte) a des seuils plus larges qu'un capteur continu\nconst seuils = {\n  esp32: [15, 60], vision: [30, 120], stt: [60, 300],\n  bracelet: [120, 600], api: [25, 60], broker: [30, 120]\n};\nconst noms = {\n  esp32: 'ESP32', vision: 'Vision',\n  stt: 'STT', bracelet: 'Bracelet',\n  api: 'API /health', broker: 'Broker'\n};\nconst rows = [];\nfor (const k of ['esp32', 'vision', 'stt', 'bracelet', 'api', 'broker']) {\n  let color = '#9e9e9e', txt = 'aucun message';\n  if (last[k]) {\n    const age = Math.round((now - last[k]) / 1000);\n    color = age <= seuils[k][0] ? '#2e7d32' : (age <= seuils[k][1] ? '#ef6c00' : '#c62828');\n    txt = 'il y a ' + age + ' s';\n    if (k === 'api' && color === '#c62828') txt = 'KO depuis ' + age + ' s';\n  } else if (k === 'api') {\n    txt = 'injoignable';\n    color = '#c62828';\n  }\n  rows.push({ nom: noms[k], color: color, txt: txt });\n}\nconst dv = flow.get('derive');\nlet dcolor = '#9e9e9e', dtxt = 'aucun message';\nif (dv) {\n  dcolor = dv.state === 'drift' ? '#c62828' : '#2e7d32';\n  dtxt = (dv.state === 'drift' ? 'DÉRIVE' : 'modèle stable') + ' (conf. ' + (dv.conf !== undefined ? Number(dv.conf).toFixed(2) : '?') + ')';\n}\nrows.push({ nom: 'Dérive', color: dcolor, txt: dtxt });\nmsg.payload = { rows: rows };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 640,
+        "y": 2280,
+        "wires": [
+            [
+                "tpl_etat"
+            ]
+        ]
+    },
+    {
+        "id": "tpl_etat",
+        "type": "ui_template",
+        "z": "tab1",
+        "group": "uigrp4",
+        "name": "panneau état des couches",
+        "order": 1,
+        "width": 0,
+        "height": 7,
+        "format": "<table style=\"width:100%;font-size:14px;border-collapse:collapse\"><tr ng-repeat=\"r in msg.payload.rows\"><td style=\"padding:5px 0\"><span style=\"display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:10px;vertical-align:middle\" ng-style=\"{background: r.color}\"></span>{{r.nom}}</td><td style=\"text-align:right;color:#555\">{{r.txt}}</td></tr></table>",
+        "storeOutMessages": true,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 940,
+        "y": 2280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "inj_health",
+        "type": "inject",
+        "z": "tab1",
+        "name": "appeler /health (10 s)",
+        "props": [
+            {
+                "p": "requestTimeout",
+                "v": "2000",
+                "vt": "num"
+            }
+        ],
+        "repeat": "10",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "3",
+        "topic": "",
+        "x": 340,
+        "y": 2360,
+        "wires": [
+            [
+                "http_health"
+            ]
+        ]
+    },
+    {
+        "id": "http_health",
+        "type": "http request",
+        "z": "tab1",
+        "name": "GET /health",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://localhost:8000/health",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 620,
+        "y": 2360,
+        "wires": [
+            [
+                "f_api"
+            ]
+        ]
+    },
+    {
+        "id": "f_api",
+        "type": "function",
+        "z": "tab1",
+        "name": "API vivante ?",
+        "func": "// l'API a repondu : on note l'heure\nif (msg.statusCode === 200) {\n  let last = flow.get('last') || {};\n  last.api = Date.now();\n  flow.set('last', last);\n}\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 850,
+        "y": 2360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "catch_health",
+        "type": "catch",
+        "z": "tab1",
+        "name": "API injoignable (normal si éteinte)",
+        "scope": [
+            "http_health"
+        ],
+        "uncaught": false,
+        "x": 620,
+        "y": 2420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "chart_conf",
+        "type": "ui_chart",
+        "z": "tab1",
+        "name": "",
+        "group": "uigrp4",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "label": "Confiance du modèle (5 dernières minutes)",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "En attente de mesures…",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "1",
+        "removeOlder": "5",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 940,
+        "y": 2200,
+        "wires": [
+            []
+        ]
     }
 ]
