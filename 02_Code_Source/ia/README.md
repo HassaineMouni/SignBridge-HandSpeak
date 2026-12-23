@@ -40,15 +40,4 @@ SignBridge-RealTime-Translation/
 │   │   ├── inference.py             # Pipeline d'extraction des 82 features et prédiction
 │   │   ├── features.py              # Fonctions de normalisation et d'extraction des 82 features
 │   │   └── train_signbridge.ipynb   # Notebook d'entraînement et d'évaluation
-│   └── edge/
-│       ├── model_edge_24.h          # Modèle C++ embarqué 24 classes pour ESP32 (64,8 Ko)
-│       ├── test_data_24.h           # 100 vecteurs de test 24 classes pour parité Wokwi
-│       ├── edge_python_preds_24.txt # Prédictions de référence Python (24 classes)
-│       ├── model_edge.h             # Modèle historique C++ 27 classes (80,6 Ko)
-│       ├── test_data.h              # 100 vecteurs de test historiques
-│       ├── predict_edge_python.py   # Script de référence Python
-│       └── edge_python_preds.txt    # Prédictions de référence historiques
-├── 04_Donnees/
-│   ├── signbridge_336classes_63.csv # Jeu de données fusionné (336 classes, 63 coords)
-│   └── testset_webcam.csv           # Jeu de test webcam multi-signeurs (2 159 essais, 24 classes)
-└── README.md                        # Documentation générale du projet
+│   └
