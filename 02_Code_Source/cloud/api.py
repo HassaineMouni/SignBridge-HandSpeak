@@ -1,9 +1,11 @@
 import hashlib
 import os
+import secrets
 
 import joblib
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 MODEL_PATH = os.environ.get("MODEL_PATH", "model_optimise.joblib")
@@ -11,6 +13,10 @@ MODEL_PATH = os.environ.get("MODEL_PATH", "model_optimise.joblib")
 API_VOCAB = os.environ.get("API_VOCAB", "24")
 VOCAB27 = set(list("0123456789") + list("bcdfghiklpruvwxyz"))
 VOCAB24 = set(list("013457" + "89") + list("bcdfghiklpruvwxy"))  # a garder identique a ALLOWED (vision)
+
+API_KEY = os.environ.get("API_KEY", "")
+if not API_KEY:
+    raise RuntimeError("API_KEY manquante : la definir dans le fichier .env (voir .env.example)")
 
 bundle = joblib.load(MODEL_PATH)
 model = bundle["model"]
@@ -31,6 +37,11 @@ MODEL_SIZE = os.path.getsize(MODEL_PATH)
 app = FastAPI(title="SignBridge Cloud API")
 
 
+def check_key(x_api_key: str = Header(default="")):
+    if not secrets.compare_digest(x_api_key.encode("utf-8"), API_KEY.encode("utf-8")):
+        raise HTTPException(status_code=401, detail="cle d'API absente ou invalide")
+
+
 class Features(BaseModel):
     features: list[float]
 
@@ -40,7 +51,7 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/predict")
+@app.post("/predict", dependencies=[Depends(check_key)])
 def predict(f: Features):
     if len(f.features) != model.n_features_in_:
         raise HTTPException(
@@ -66,3 +77,13 @@ def latest():
         "n_classes": len(names),
         "vocab": API_VOCAB,
     }
+
+
+@app.get("/modele/download", dependencies=[Depends(check_key)])
+def download():
+    return FileResponse(
+        MODEL_PATH,
+        media_type="application/octet-stream",
+        filename="model_optimise.joblib",
+        headers={"X-Model-Version": MODEL_HASH[:12]},
+    )

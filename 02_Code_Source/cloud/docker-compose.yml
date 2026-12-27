@@ -4,5 +4,6 @@ services:
     ports: ["8000:8000"]
     environment:
       - API_VOCAB=24
+      - API_KEY=${API_KEY}
     volumes:
       - "../ia/model_optimise.joblib:/app/model_optimise.joblib:ro"
