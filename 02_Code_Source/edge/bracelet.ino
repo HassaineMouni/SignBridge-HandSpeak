@@ -11,9 +11,8 @@ const char* WIFI_PASSWORD = "";
 const char* MQTT_BROKER = "broker.hivemq.com";
 const int MQTT_PORT = 1883;
 
-const char* CLIENT_ID = "esp32-bracelet";
+const char* CLIENT_ID = "esp32-bracelet-warda-01";
 
-// Topic الذي يرسل إليه ESP32 الرئيسي أمر السوار
 const char* TOPIC_BRACELET_CMD =
     "m2i2a/equipe26/bracelet/cmd";
 
@@ -25,59 +24,87 @@ const char* TOPIC_BRACELET_CMD =
 WiFiClient wifiClient;
 MqttClient mqttClient(wifiClient);
 
+// ================= TIMING =================
+const unsigned long ALERT_DURATION = 2000;
+const unsigned long WIFI_RETRY_INTERVAL = 5000;
+const unsigned long MQTT_RETRY_INTERVAL = 5000;
+
 // ================= VARIABLES =================
 bool alertActive = false;
 unsigned long alertStart = 0;
 
-const unsigned long ALERT_DURATION = 2000;
+unsigned long lastWiFiAttempt = 0;
+unsigned long lastMQTTAttempt = 0;
 
-// ================= WIFI CONNECTION =================
+// ================= ALERT CONTROL =================
+void activateBracelet() {
+
+  digitalWrite(LED_PIN, HIGH);
+  digitalWrite(BUZZER_PIN, HIGH);
+
+  alertActive = true;
+  alertStart = millis();
+
+  Serial.println("BRACELET COMMAND RECEIVED!");
+  Serial.println("BRACELET ACTIVATED!");
+}
+
+void stopBracelet() {
+
+  digitalWrite(LED_PIN, LOW);
+  digitalWrite(BUZZER_PIN, LOW);
+
+  alertActive = false;
+
+  Serial.println("BRACELET ALERT STOPPED.");
+}
+
+// ================= WIFI =================
 void connectWiFi() {
+
+  if (WiFi.status() == WL_CONNECTED) {
+    return;
+  }
 
   Serial.println("Connecting to WiFi...");
 
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD, 6);
-
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-
-  Serial.println();
-  Serial.println("WIFI CONNECTED!");
-  Serial.print("IP: ");
-  Serial.println(WiFi.localIP());
 }
 
-// ================= MQTT CONNECTION =================
+// ================= MQTT =================
 void connectMQTT() {
 
-  while (!mqttClient.connected()) {
+  if (mqttClient.connected()) {
+    return;
+  }
 
-    mqttClient.setId(CLIENT_ID);
+  if (WiFi.status() != WL_CONNECTED) {
+    return;
+  }
 
-    Serial.println("Connecting to MQTT...");
+  Serial.println("Connecting to MQTT...");
 
-    if (mqttClient.connect(MQTT_BROKER, MQTT_PORT)) {
+  mqttClient.setId(CLIENT_ID);
 
-      Serial.println("MQTT CONNECTED!");
+  if (mqttClient.connect(MQTT_BROKER, MQTT_PORT)) {
 
-      mqttClient.subscribe(TOPIC_BRACELET_CMD, 1);
+    Serial.println("MQTT CONNECTED!");
 
+    if (mqttClient.subscribe(TOPIC_BRACELET_CMD, 1)) {
       Serial.println("Subscribed to BRACELET CMD topic!");
-
     } else {
-
-      Serial.print("MQTT Error: ");
-      Serial.println(mqttClient.connectError());
-
-      delay(2000);
+      Serial.println("Subscription failed!");
     }
+
+  } else {
+
+    Serial.print("MQTT Error: ");
+    Serial.println(mqttClient.connectError());
   }
 }
 
-// ================= MESSAGE RECEIVER =================
+// ================= MQTT MESSAGE =================
 void onMqttMessage(int messageSize) {
 
   String topic = mqttClient.messageTopic();
@@ -87,7 +114,8 @@ void onMqttMessage(int messageSize) {
     payload += (char)mqttClient.read();
   }
 
-  Serial.println("\n===== MQTT MESSAGE =====");
+  Serial.println();
+  Serial.println("===== MQTT MESSAGE =====");
 
   Serial.print("Topic: ");
   Serial.println(topic);
@@ -95,18 +123,10 @@ void onMqttMessage(int messageSize) {
   Serial.print("Payload: ");
   Serial.println(payload);
 
-  // استقبال أمر تشغيل السوار
   if (topic == TOPIC_BRACELET_CMD &&
       payload.indexOf("\"pattern\":\"short\"") >= 0) {
 
-    Serial.println("BRACELET COMMAND RECEIVED!");
-    Serial.println("BRACELET ACTIVATED!");
-
-    digitalWrite(LED_PIN, HIGH);
-    digitalWrite(BUZZER_PIN, HIGH);
-
-    alertActive = true;
-    alertStart = millis();
+    activateBracelet();
   }
 }
 
@@ -124,38 +144,50 @@ void setup() {
 
   mqttClient.onMessage(onMqttMessage);
 
-  connectWiFi();
-  connectMQTT();
+  Serial.println("============================");
+  Serial.println("SIGNBRIDGE - BRACELET ESP32");
+  Serial.println("MQTT ALERT SYSTEM");
+  Serial.println("============================");
 
-  Serial.println("========================");
-  Serial.println("SIGNBRIDGE BRACELET READY");
-  Serial.println("========================");
+  connectWiFi();
 }
 
 // ================= LOOP =================
 void loop() {
 
+  // WiFi connection and reconnection
   if (WiFi.status() != WL_CONNECTED) {
-    connectWiFi();
+
+    if (millis() - lastWiFiAttempt >= WIFI_RETRY_INTERVAL) {
+
+      lastWiFiAttempt = millis();
+      connectWiFi();
+    }
+
+  } else {
+
+    // MQTT connection and reconnection
+    if (!mqttClient.connected()) {
+
+      if (millis() - lastMQTTAttempt >= MQTT_RETRY_INTERVAL) {
+
+        lastMQTTAttempt = millis();
+        connectMQTT();
+      }
+
+    } else {
+
+      mqttClient.poll();
+    }
   }
 
-  if (!mqttClient.connected()) {
-    connectMQTT();
-  }
-
-  mqttClient.poll();
-
-  // إيقاف LED و Buzzer بعد ثانيتين
+  // Stop alert after 2 seconds
   if (alertActive &&
       millis() - alertStart >= ALERT_DURATION) {
 
-    digitalWrite(LED_PIN, LOW);
-    digitalWrite(BUZZER_PIN, LOW);
-
-    alertActive = false;
-
-    Serial.println("BRACELET ALERT STOPPED.");
+    stopBracelet();
   }
 
   delay(10);
 }
+
