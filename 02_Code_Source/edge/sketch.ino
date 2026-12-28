@@ -1,5 +1,6 @@
 
 #include <Arduino.h>
+#include <math.h>
 #include <WiFi.h>
 #include <Wire.h>
 #include <ArduinoMqttClient.h>
@@ -11,61 +12,83 @@
 #include <freertos/queue.h>
 #include <freertos/semphr.h>
 
-#include "model_edge.h"
-#include "test_data.h"
+#include "model_edge_24.h"
+#include "test_data_24.h"
+
+// =====================================================
+// PYTHON REFERENCE PREDICTIONS
+// =====================================================
+
+static const int TEST_PY_PRED[100] = {
+    9, 21, 15, 10, 9, 17, 3, 7, 3, 15,
+    4, 22, 8, 18, 7, 15, 19, 4, 19, 22,
+    4, 20, 19, 3, 3, 18, 23, 4, 16, 3,
+    5, 11, 16, 11, 11, 6, 20, 16, 14, 17,
+    22, 19, 11, 8, 9, 10, 14, 1, 16, 5,
+    14, 20, 15, 7, 9, 10, 20, 10, 15, 16,
+    8, 7, 16, 2, 14, 15, 22, 2, 5, 2,
+    21, 16, 1, 18, 15, 9, 20, 22, 7, 1,
+    2, 10, 21, 8, 6, 18, 13, 15, 10, 16,
+    8, 7, 16, 3, 15, 7, 2, 12, 9, 19
+};
 
 // =====================================================
 // 1. CONFIGURATION
 // =====================================================
 
-const char* WIFI_SSID = "Wokwi-GUEST";
-const char* WIFI_PASSWORD = "";
+#define WIFI_SSID "Wokwi-GUEST"
+#define WIFI_PASSWORD ""
 
 const char* MQTT_BROKER = "broker.hivemq.com";
 const int MQTT_PORT = 1883;
 
 const char* MQTT_CLIENT_ID = "esp32-box-warda-test";
 
-// MQTT Topics
 const char* TOPIC_SENSORS =
     "m2i2a/equipe26/edge/sensors";
 
 const char* TOPIC_ALERT =
     "m2i2a/equipe26/edge/alert";
 
-const char* TOPIC_BRACELET_CMD =
-    "m2i2a/equipe26/bracelet/cmd";
-
 const char* TOPIC_EDGE_WORD =
     "m2i2a/equipe26/edge/word";
 
-// ESP32 Pins
 #define MIC_PIN 34
 #define LIGHT_PIN 35
+#define LED_LOCAL_PIN 18
 
-// Detection
-#define SPEECH_THRESHOLD 0.50f
+#define SEUIL_HAUT 0.55f
+#define SEUIL_BAS 0.45f
+
 #define MOVING_AVG_SIZE 5
 
-// Periods
 #define ACQUISITION_PERIOD_MS 100
 #define SENSOR_PERIOD_MS 1000
 
 // =====================================================
-// 2. OBJECTS
+// 2. WIFI RECONNECTION CONFIGURATION
+// =====================================================
+
+#define WIFI_RETRY_INTERVAL_MS 5000
+#define WIFI_CONNECT_TIMEOUT_MS 15000
+
+bool wifiConnecting = false;
+uint32_t wifiConnectStart = 0;
+
+// =====================================================
+// 3. OBJECTS
 // =====================================================
 
 WiFiClient wifiClient;
 MqttClient mqttClient(wifiClient);
 
 Adafruit_MPU6050 mpu;
-
 bool mpuReady = false;
 
 Eloquent::ML::Port::RandomForest edgeModel;
 
 // =====================================================
-// 3. STRUCTURES
+// 4. STRUCTURES
 // =====================================================
 
 struct Sample {
@@ -78,8 +101,8 @@ struct Sample {
 struct EventData {
     int mic;
     int light;
-
     float accelX;
+
     float micNorm;
     float lightNorm;
     float level;
@@ -100,31 +123,18 @@ struct InferenceResult {
 };
 
 // =====================================================
-// 4. FREERTOS QUEUES AND MUTEX
+// 5. QUEUES AND MUTEX
 // =====================================================
 
 QueueHandle_t qRaw;
 QueueHandle_t qEvt;
 QueueHandle_t qInference;
+QueueHandle_t qAlerts;
 
 SemaphoreHandle_t serialMutex;
 
-/*
-   qRaw:
-   AcquisitionTask -> DetectionTask
-
-   qEvt:
-   DetectionTask -> CommunicationTask
-
-   qInference:
-   InferenceTask -> CommunicationTask
-
-   serialMutex:
-   Protects Serial output between tasks.
-*/
-
 // =====================================================
-// 5. COUNTERS
+// 6. COUNTERS
 // =====================================================
 
 volatile uint32_t rawSent = 0;
@@ -136,8 +146,11 @@ volatile uint32_t eventReceived = 0;
 volatile uint32_t inferenceSent = 0;
 volatile uint32_t inferencePublished = 0;
 
+volatile uint32_t alertsQueued = 0;
+volatile uint32_t alertsPublished = 0;
+
 // =====================================================
-// 6. SERIAL PROTECTION
+// 7. SERIAL PROTECTION
 // =====================================================
 
 void safePrint(const String& message) {
@@ -157,17 +170,20 @@ void safePrint(const String& message) {
 }
 
 // =====================================================
-// 7. MQTT PUBLISH FUNCTIONS
+// 8. MQTT PUBLISH FUNCTIONS
 // =====================================================
 
-// Sensor data - QoS 0
 bool publishSensors(const EventData& data) {
 
     if (!mqttClient.connected()) {
         return false;
     }
 
-    mqttClient.beginMessage(TOPIC_SENSORS, false, 0);
+    mqttClient.beginMessage(
+        TOPIC_SENSORS,
+        false,
+        0
+    );
 
     mqttClient.print("{");
 
@@ -197,19 +213,22 @@ bool publishSensors(const EventData& data) {
 
     mqttClient.print("}");
 
-    bool result = mqttClient.endMessage();
-
-    return result;
+    return mqttClient.endMessage();
 }
 
-// Alert - QoS 1
+// -----------------------------------------------------
+
 bool publishAlert(const EventData& data) {
 
     if (!mqttClient.connected()) {
         return false;
     }
 
-    mqttClient.beginMessage(TOPIC_ALERT, false, 1);
+    mqttClient.beginMessage(
+        TOPIC_ALERT,
+        false,
+        1
+    );
 
     mqttClient.print("{");
 
@@ -230,32 +249,19 @@ bool publishAlert(const EventData& data) {
     return mqttClient.endMessage();
 }
 
-// Bracelet command - QoS 1
-bool publishBraceletCommand() {
+// -----------------------------------------------------
 
-    if (!mqttClient.connected()) {
-        return false;
-    }
-
-    mqttClient.beginMessage(
-        TOPIC_BRACELET_CMD,
-        false,
-        1
-    );
-
-    mqttClient.print("{\"pattern\":\"short\"}");
-
-    return mqttClient.endMessage();
-}
-
-// Edge inference result - QoS 1
 bool publishInference(const InferenceResult& result) {
 
     if (!mqttClient.connected()) {
         return false;
     }
 
-    mqttClient.beginMessage(TOPIC_EDGE_WORD, false, 1);
+    mqttClient.beginMessage(
+        TOPIC_EDGE_WORD,
+        false,
+        1
+    );
 
     mqttClient.print("{");
 
@@ -277,45 +283,36 @@ bool publishInference(const InferenceResult& result) {
 }
 
 // =====================================================
-// 8. WIFI CONNECTION
+// 9. NON-BLOCKING WIFI CONNECTION
 // =====================================================
 
-void connectWiFi() {
+void startWiFiConnection() {
 
     if (WiFi.status() == WL_CONNECTED) {
+
+        wifiConnecting = false;
         return;
     }
 
-    safePrint("Connecting to WiFi...");
+    if (wifiConnecting) {
+        return;
+    }
+
+    safePrint("Starting WiFi connection...");
 
     WiFi.mode(WIFI_STA);
 
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    WiFi.begin(
+        WIFI_SSID,
+        WIFI_PASSWORD
+    );
 
-    uint32_t start = millis();
-
-    while (WiFi.status() != WL_CONNECTED &&
-           millis() - start < 15000) {
-
-        vTaskDelay(pdMS_TO_TICKS(500));
-    }
-
-    if (WiFi.status() == WL_CONNECTED) {
-
-        safePrint("WiFi connected.");
-
-        safePrint(
-            "IP: " + WiFi.localIP().toString()
-        );
-
-    } else {
-
-        safePrint("WiFi connection failed.");
-    }
+    wifiConnecting = true;
+    wifiConnectStart = millis();
 }
 
 // =====================================================
-// 9. MQTT CONNECTION
+// 10. MQTT CONNECTION
 // =====================================================
 
 bool connectMQTT() {
@@ -332,34 +329,67 @@ bool connectMQTT() {
 
     safePrint("Connecting to MQTT...");
 
-    if (mqttClient.connect(MQTT_BROKER, MQTT_PORT)) {
+    if (mqttClient.connect(
+            MQTT_BROKER,
+            MQTT_PORT
+        )) {
 
-        safePrint("MQTT connected.");
+        safePrint("MQTT CONNECTED!");
 
         return true;
+
+    } else {
+
+        safePrint("MQTT connection failed.");
+
+        return false;
     }
-
-    safePrint("MQTT connection failed.");
-
-    return false;
 }
 
 // =====================================================
-// 10. TASK 1: ACQUISITION
+// 11. TASK 1: ACQUISITION
 // =====================================================
 
 void taskAcquisition(void* parameter) {
 
     Sample sample;
 
-    TickType_t lastWakeTime = xTaskGetTickCount();
+    TickType_t lastWakeTime =
+        xTaskGetTickCount();
+
+    uint32_t lastDiag = 0;
 
     while (true) {
 
-        sample.mic = analogRead(MIC_PIN);
+        if (millis() - lastDiag >= 10000) {
 
-        sample.light = analogRead(LIGHT_PIN);
+            lastDiag = millis();
 
+            safePrint(
+                "[CHRONO] AcquisitionTask t=" +
+                String(millis()) +
+                " ms | stack libre=" +
+                String(
+                    uxTaskGetStackHighWaterMark(NULL)
+                )
+            );
+        }
+
+        // Read microphone
+        sample.mic = constrain(
+            analogRead(MIC_PIN),
+            0,
+            4095
+        );
+
+        // Read light sensor
+        sample.light = constrain(
+            analogRead(LIGHT_PIN),
+            0,
+            4095
+        );
+
+        // Read MPU6050
         if (mpuReady) {
 
             sensors_event_t accel;
@@ -372,7 +402,18 @@ void taskAcquisition(void* parameter) {
                 &temperature
             );
 
-            sample.accelX = accel.acceleration.x;
+            sample.accelX =
+                accel.acceleration.x;
+
+            if (!isfinite(sample.accelX) ||
+                fabsf(sample.accelX) > 156.96f) {
+
+                sample.accelX = 0.0f;
+
+                safePrint(
+                    "WARNING: MPU6050 invalid value ignored."
+                );
+            }
 
         } else {
 
@@ -381,6 +422,7 @@ void taskAcquisition(void* parameter) {
 
         sample.timestampMs = millis();
 
+        // Send sample to qRaw
         if (xQueueSend(
                 qRaw,
                 &sample,
@@ -396,13 +438,15 @@ void taskAcquisition(void* parameter) {
 
         vTaskDelayUntil(
             &lastWakeTime,
-            pdMS_TO_TICKS(ACQUISITION_PERIOD_MS)
+            pdMS_TO_TICKS(
+                ACQUISITION_PERIOD_MS
+            )
         );
     }
 }
 
 // =====================================================
-// 11. TASK 2: DETECTION
+// 12. TASK 2: DETECTION
 // =====================================================
 
 void taskDetection(void* parameter) {
@@ -417,7 +461,23 @@ void taskDetection(void* parameter) {
 
     bool previousSpeech = false;
 
+    uint32_t lastDiag = 0;
+
     while (true) {
+
+        if (millis() - lastDiag >= 10000) {
+
+            lastDiag = millis();
+
+            safePrint(
+                "[CHRONO] DetectionTask t=" +
+                String(millis()) +
+                " ms | stack libre=" +
+                String(
+                    uxTaskGetStackHighWaterMark(NULL)
+                )
+            );
+        }
 
         if (xQueueReceive(
                 qRaw,
@@ -429,10 +489,10 @@ void taskDetection(void* parameter) {
 
             event.mic = sample.mic;
             event.light = sample.light;
-
             event.accelX = sample.accelX;
 
-            event.timestampMs = sample.timestampMs;
+            event.timestampMs =
+                sample.timestampMs;
 
             event.micNorm =
                 sample.mic / 4095.0f;
@@ -441,10 +501,12 @@ void taskDetection(void* parameter) {
                 sample.light / 4095.0f;
 
             // Moving average
-            micBuffer[bufferIndex] = event.micNorm;
+            micBuffer[bufferIndex] =
+                event.micNorm;
 
             bufferIndex =
-                (bufferIndex + 1) % MOVING_AVG_SIZE;
+                (bufferIndex + 1) %
+                MOVING_AVG_SIZE;
 
             if (bufferCount < MOVING_AVG_SIZE) {
                 bufferCount++;
@@ -456,22 +518,51 @@ void taskDetection(void* parameter) {
                 sum += micBuffer[i];
             }
 
-            event.level = sum / bufferCount;
+            event.level =
+                sum / bufferCount;
 
-            // Threshold detection
-            event.speech =
-                (event.level > SPEECH_THRESHOLD);
+            bool speechBeforeUpdate =
+                previousSpeech;
 
-            // Rising edge detection
+            // Speech detection
+            if (!previousSpeech &&
+                event.level >= SEUIL_HAUT) {
+
+                previousSpeech = true;
+
+                digitalWrite(
+                    LED_LOCAL_PIN,
+                    HIGH
+                );
+
+                safePrint("LOCAL ALERT: LED ON");
+            }
+
+            else if (previousSpeech &&
+                     event.level <= SEUIL_BAS) {
+
+                previousSpeech = false;
+
+                digitalWrite(
+                    LED_LOCAL_PIN,
+                    LOW
+                );
+
+                safePrint("LOCAL ALERT: LED OFF");
+            }
+
+            event.speech = previousSpeech;
+
+            // New alert transition
             event.alertChanged =
-                (!previousSpeech && event.speech);
+                (!speechBeforeUpdate &&
+                 previousSpeech);
 
-            previousSpeech = event.speech;
-
+            // Send event without blocking DetectionTask
             if (xQueueSend(
                     qEvt,
                     &event,
-                    pdMS_TO_TICKS(50)
+                    0
                 ) == pdTRUE) {
 
                 eventSent++;
@@ -485,7 +576,7 @@ void taskDetection(void* parameter) {
 }
 
 // =====================================================
-// 12. TASK 3: EDGE INFERENCE
+// 13. TASK 3: EDGE INFERENCE
 // =====================================================
 
 void taskInference(void* parameter) {
@@ -494,13 +585,16 @@ void taskInference(void* parameter) {
     safePrint("EDGE INFERENCE TASK STARTED");
 
     safePrint(
-        "Number of tests: " + String(N_TEST)
+        "Number of tests: " +
+        String(N_TEST)
     );
 
     safePrint(
-        "Number of features: " + String(N_FEAT)
+        "Number of features: " +
+        String(N_FEAT)
     );
 
+    safePrint("Reference: Python predictions");
     safePrint("================================");
 
     int correct = 0;
@@ -513,23 +607,21 @@ void taskInference(void* parameter) {
 
         float features[N_FEAT];
 
-        // Prepare feature vector
         for (int j = 0; j < N_FEAT; j++) {
 
             features[j] = TEST_X[i][j];
         }
 
-        // Measure inference time
         uint32_t startTime = micros();
 
         int prediction =
             (int)edgeModel.predict(features);
 
         uint32_t elapsedTime =
-            (uint32_t)(micros() - startTime);
+            micros() - startTime;
 
-        // Ground truth
-        int expected = TEST_Y[i];
+        int expected =
+            TEST_PY_PRED[i];
 
         bool isCorrect =
             (prediction == expected);
@@ -544,28 +636,27 @@ void taskInference(void* parameter) {
             maxTimeUs = elapsedTime;
         }
 
-        // Prepare MQTT result
         InferenceResult result;
 
         result.idx = i;
         result.cls = prediction;
         result.expected = expected;
 
-        result.inferenceTimeUs = elapsedTime;
+        result.inferenceTimeUs =
+            elapsedTime;
+
         result.timestampMs = millis();
 
-        // Serial result
-        String line =
+        safePrint(
             "Sample " + String(i) +
-            " | Expected: " + String(expected) +
-            " | Predicted: " + String(prediction) +
+            " | PythonRef: " + String(expected) +
+            " | ESP32: " + String(prediction) +
             " | Time: " + String(elapsedTime) +
             " us | " +
-            (isCorrect ? "OK" : "ERROR");
+            (isCorrect ? "OK" : "ERROR")
+        );
 
-        safePrint(line);
-
-        // Send result to CommunicationTask
+        // Wait for space because all results must be kept
         if (xQueueSend(
                 qInference,
                 &result,
@@ -576,7 +667,6 @@ void taskInference(void* parameter) {
         }
     }
 
-    // Final statistics
     float accuracy =
         (100.0f * correct) / N_TEST;
 
@@ -588,27 +678,40 @@ void taskInference(void* parameter) {
 
     safePrint(
         "Correct predictions: " +
-        String(correct) + "/" + String(N_TEST)
+        String(correct) +
+        "/" +
+        String(N_TEST)
     );
 
     safePrint(
         "Accuracy: " +
-        String(accuracy, 2) + "%"
+        String(accuracy, 2) +
+        "%"
     );
 
     safePrint(
         "Total inference time: " +
-        String((unsigned long)totalTimeUs) + " us"
+        String((unsigned long)totalTimeUs) +
+        " us"
     );
 
     safePrint(
         "Average inference time: " +
-        String(averageTime, 2) + " us"
+        String(averageTime, 2) +
+        " us"
     );
 
     safePrint(
         "Maximum inference time: " +
-        String(maxTimeUs) + " us"
+        String(maxTimeUs) +
+        " us"
+    );
+
+    safePrint(
+        "InferenceTask stack libre (words): " +
+        String(
+            uxTaskGetStackHighWaterMark(NULL)
+        )
     );
 
     safePrint("================================");
@@ -617,21 +720,17 @@ void taskInference(void* parameter) {
 }
 
 // =====================================================
-// 13. TASK 4: COMMUNICATION
+// 14. TASK 4: COMMUNICATION
 // =====================================================
 
 void taskCommunication(void* parameter) {
 
     EventData event;
     EventData latestData = {};
-    EventData alertData;
 
     InferenceResult inference;
 
     bool hasSensorData = false;
-
-    bool pendingAlert = false;
-    bool pendingBraceletCommand = false;
 
     uint32_t lastSensorPublish = 0;
     uint32_t lastWiFiAttempt = 0;
@@ -640,18 +739,58 @@ void taskCommunication(void* parameter) {
 
     while (true) {
 
-        // WiFi reconnection
-        if (WiFi.status() != WL_CONNECTED) {
+        // =============================================
+        // WIFI CONNECTION STATUS
+        // =============================================
 
-            if (millis() - lastWiFiAttempt >= 5000) {
+        if (WiFi.status() == WL_CONNECTED) {
 
-                lastWiFiAttempt = millis();
+            if (wifiConnecting) {
 
-                connectWiFi();
+                wifiConnecting = false;
+
+                safePrint("WIFI CONNECTED!");
+
+                safePrint(
+                    "IP: " +
+                    WiFi.localIP().toString()
+                );
+            }
+
+        } else {
+
+            if (wifiConnecting &&
+                millis() - wifiConnectStart >=
+                WIFI_CONNECT_TIMEOUT_MS) {
+
+                wifiConnecting = false;
+
+                safePrint(
+                    "WiFi connection timeout."
+                );
             }
         }
 
-        // MQTT reconnection
+        // =============================================
+        // NORMAL WIFI RECONNECTION
+        // =============================================
+
+        if (WiFi.status() != WL_CONNECTED &&
+            !wifiConnecting) {
+
+            if (millis() - lastWiFiAttempt >=
+                WIFI_RETRY_INTERVAL_MS) {
+
+                lastWiFiAttempt = millis();
+
+                startWiFiConnection();
+            }
+        }
+
+        // =============================================
+        // MQTT RECONNECTION
+        // =============================================
+
         if (WiFi.status() == WL_CONNECTED &&
             !mqttClient.connected()) {
 
@@ -663,7 +802,11 @@ void taskCommunication(void* parameter) {
             }
         }
 
-        // Receive sensor events
+        // =============================================
+        // RECEIVE EVENTS
+        // =============================================
+
+        // Always empty qEvt, even when WiFi is OFF
         while (xQueueReceive(
                    qEvt,
                    &event,
@@ -676,48 +819,83 @@ void taskCommunication(void* parameter) {
 
             hasSensorData = true;
 
+            // Save new alerts for later MQTT delivery
             if (event.alertChanged && event.speech) {
 
-                pendingAlert = true;
+                if (xQueueSend(
+                        qAlerts,
+                        &event,
+                        0
+                    ) == pdTRUE) {
 
-                alertData = event;
+                    alertsQueued++;
 
-                pendingBraceletCommand = true;
+                    safePrint(
+                        "ALERT added to queue."
+                    );
 
-                safePrint("ALERTE: PAROLE DETECTEE!");
+                } else {
+
+                    safePrint(
+                        "WARNING: qAlerts full."
+                    );
+                }
             }
         }
 
-        // MQTT communication
+        // =============================================
+        // MQTT COMMUNICATION
+        // =============================================
+
         if (mqttClient.connected()) {
 
             mqttClient.poll();
 
-            // Alert QoS 1
-            if (pendingAlert) {
+            // -----------------------------------------
+            // SEND PENDING ALERTS
+            // -----------------------------------------
 
-                if (publishAlert(alertData)) {
+            for (int a = 0; a < 3; a++) {
 
-                    pendingAlert = false;
+                EventData queuedAlert;
 
-                    safePrint("ALERT MQTT SENT - QoS 1");
+                if (xQueuePeek(
+                        qAlerts,
+                        &queuedAlert,
+                        0
+                    ) != pdTRUE) {
+
+                    break;
                 }
-            }
 
-            // Bracelet command QoS 1
-            if (pendingBraceletCommand) {
+                if (publishAlert(queuedAlert)) {
 
-                if (publishBraceletCommand()) {
+                    xQueueReceive(
+                        qAlerts,
+                        &queuedAlert,
+                        0
+                    );
 
-                    pendingBraceletCommand = false;
+                    alertsPublished++;
 
                     safePrint(
-                        "BRACELET COMMAND SENT - QoS 1"
+                        "ALERT MQTT SENT - QoS 1"
                     );
+
+                } else {
+
+                    safePrint(
+                        "WARNING: Alert publish failed."
+                    );
+
+                    break;
                 }
             }
 
-            // Periodic sensor publication
+            // -----------------------------------------
+            // SEND SENSOR DATA
+            // -----------------------------------------
+
             if (hasSensorData &&
                 millis() - lastSensorPublish >=
                 SENSOR_PERIOD_MS) {
@@ -730,7 +908,10 @@ void taskCommunication(void* parameter) {
                 }
             }
 
-            // Drain up to 5 inference results per cycle
+            // -----------------------------------------
+            // SEND INFERENCE RESULTS
+            // -----------------------------------------
+
             for (int k = 0; k < 5; k++) {
 
                 if (xQueueReceive(
@@ -758,10 +939,11 @@ void taskCommunication(void* parameter) {
 
                 } else {
 
+                    // Return the result to the front
                     xQueueSendToFront(
                         qInference,
                         &inference,
-                        portMAX_DELAY
+                        0
                     );
 
                     break;
@@ -771,44 +953,101 @@ void taskCommunication(void* parameter) {
             }
         }
 
-        // FreeRTOS statistics
+        // =============================================
+        // FREERTOS STATUS
+        // =============================================
+
         if (millis() - lastStatsPrint >= 5000) {
 
             lastStatsPrint = millis();
 
-            safePrint("========== FREERTOS STATUS ==========");
-
             safePrint(
-                "Raw sent: " + String(rawSent) +
-                " | Raw received: " + String(rawReceived)
+                "========== FREERTOS STATUS =========="
             );
 
             safePrint(
-                "Events sent: " + String(eventSent) +
-                " | Events received: " + String(eventReceived)
+                "[CHRONO] CommunicationTask t=" +
+                String(millis()) +
+                " ms | stack libre=" +
+                String(
+                    uxTaskGetStackHighWaterMark(NULL)
+                )
             );
 
             safePrint(
-                "Inference queued: " + String(inferenceSent) +
-                " | Published: " + String(inferencePublished)
+                "WiFi: " +
+                String(
+                    WiFi.status() == WL_CONNECTED
+                    ? "CONNECTED"
+                    : "DISCONNECTED"
+                )
+            );
+
+            safePrint(
+                "MQTT: " +
+                String(
+                    mqttClient.connected()
+                    ? "CONNECTED"
+                    : "DISCONNECTED"
+                )
+            );
+
+            safePrint(
+                "Raw sent: " +
+                String(rawSent) +
+                " | Raw received: " +
+                String(rawReceived)
+            );
+
+            safePrint(
+                "Events sent: " +
+                String(eventSent) +
+                " | Events received: " +
+                String(eventReceived)
+            );
+
+            safePrint(
+                "Inference queued: " +
+                String(inferenceSent) +
+                " | Published: " +
+                String(inferencePublished)
             );
 
             safePrint(
                 "qRaw waiting: " +
-                String(uxQueueMessagesWaiting(qRaw))
+                String(
+                    uxQueueMessagesWaiting(qRaw)
+                )
             );
 
             safePrint(
                 "qEvt waiting: " +
-                String(uxQueueMessagesWaiting(qEvt))
+                String(
+                    uxQueueMessagesWaiting(qEvt)
+                )
             );
 
             safePrint(
                 "qInference waiting: " +
-                String(uxQueueMessagesWaiting(qInference))
+                String(
+                    uxQueueMessagesWaiting(qInference)
+                )
             );
 
-            safePrint("=====================================");
+            safePrint(
+                "qAlerts waiting: " +
+                String(
+                    uxQueueMessagesWaiting(qAlerts)
+                ) +
+                " | queued=" +
+                String(alertsQueued) +
+                " | published=" +
+                String(alertsPublished)
+            );
+
+            safePrint(
+                "====================================="
+            );
         }
 
         vTaskDelay(pdMS_TO_TICKS(10));
@@ -816,7 +1055,7 @@ void taskCommunication(void* parameter) {
 }
 
 // =====================================================
-// 14. SETUP
+// 15. SETUP
 // =====================================================
 
 void setup() {
@@ -826,16 +1065,30 @@ void setup() {
     delay(1000);
 
     Serial.println();
+
     Serial.println("================================");
     Serial.println("SIGNBRIDGE - ESP32 EDGE FIRMWARE");
-    Serial.println("JALON 3");
+    Serial.println("FINAL EDGE FIRMWARE");
+    Serial.println("RANDOM FOREST - 24 CLASSES");
+    Serial.println("WIFI MQTT - FREERTOS");
     Serial.println("================================");
 
-    // ADC
+    // WiFi mode
+    WiFi.mode(WIFI_STA);
+
+    // ADC configuration
     analogReadResolution(12);
 
     pinMode(MIC_PIN, INPUT);
     pinMode(LIGHT_PIN, INPUT);
+
+    // Local LED
+    pinMode(LED_LOCAL_PIN, OUTPUT);
+
+    digitalWrite(
+        LED_LOCAL_PIN,
+        LOW
+    );
 
     // MPU6050
     Wire.begin(21, 22);
@@ -844,7 +1097,9 @@ void setup() {
 
     if (mpuReady) {
 
-        Serial.println("MPU6050 initialized.");
+        Serial.println(
+            "MPU6050 initialized."
+        );
 
         mpu.setAccelerometerRange(
             MPU6050_RANGE_8_G
@@ -865,7 +1120,10 @@ void setup() {
         );
     }
 
-    // Create queues
+    // =============================================
+    // CREATE QUEUES
+    // =============================================
+
     qRaw = xQueueCreate(
         10,
         sizeof(Sample)
@@ -876,18 +1134,22 @@ void setup() {
         sizeof(EventData)
     );
 
-    // One slot for every test result
     qInference = xQueueCreate(
         N_TEST,
         sizeof(InferenceResult)
     );
 
-    // Create mutex
+    qAlerts = xQueueCreate(
+        10,
+        sizeof(EventData)
+    );
+
     serialMutex = xSemaphoreCreateMutex();
 
     if (qRaw == NULL ||
         qEvt == NULL ||
         qInference == NULL ||
+        qAlerts == NULL ||
         serialMutex == NULL) {
 
         Serial.println(
@@ -899,10 +1161,18 @@ void setup() {
         }
     }
 
-    Serial.println("FreeRTOS queues created.");
-    Serial.println("Serial mutex created.");
+    Serial.println(
+        "FreeRTOS queues created."
+    );
 
-    // Acquisition task
+    Serial.println(
+        "Serial mutex created."
+    );
+
+    // =============================================
+    // TASK 1: ACQUISITION
+    // =============================================
+
     xTaskCreatePinnedToCore(
         taskAcquisition,
         "AcquisitionTask",
@@ -913,7 +1183,10 @@ void setup() {
         1
     );
 
-    // Detection task
+    // =============================================
+    // TASK 2: DETECTION
+    // =============================================
+
     xTaskCreatePinnedToCore(
         taskDetection,
         "DetectionTask",
@@ -924,7 +1197,10 @@ void setup() {
         1
     );
 
-    // Communication task
+    // =============================================
+    // TASK 4: COMMUNICATION
+    // =============================================
+
     xTaskCreatePinnedToCore(
         taskCommunication,
         "CommunicationTask",
@@ -935,7 +1211,10 @@ void setup() {
         1
     );
 
-    // Edge inference task
+    // =============================================
+    // TASK 3: INFERENCE
+    // =============================================
+
     xTaskCreatePinnedToCore(
         taskInference,
         "InferenceTask",
@@ -946,14 +1225,18 @@ void setup() {
         1
     );
 
-    Serial.println("All FreeRTOS tasks created.");
+    Serial.println(
+        "All FreeRTOS tasks created."
+    );
 }
 
 // =====================================================
-// 15. LOOP
+// 16. LOOP
 // =====================================================
 
 void loop() {
 
-    vTaskDelay(pdMS_TO_TICKS(1000));
+    vTaskDelay(
+        pdMS_TO_TICKS(1000)
+    );
 }
