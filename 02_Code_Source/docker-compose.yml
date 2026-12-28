@@ -1,0 +1,22 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: signbridge-mosquitto
+    ports:
+      - "1883:1883"
+      - "8883:8883"
+    volumes:
+      - "./fog/config:/mosquitto/config"
+    restart: unless-stopped
+
+  api:
+    build: ./cloud
+    container_name: signbridge-api
+    ports:
+      - "8000:8000"
+    environment:
+      - API_VOCAB=${API_VOCAB:-24}
+      - API_KEY=${API_KEY}
+    volumes:
+      - "./ia/model_optimise.joblib:/app/model_optimise.joblib:ro"
+    restart: unless-stopped

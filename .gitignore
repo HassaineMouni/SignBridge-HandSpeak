@@ -15,6 +15,9 @@ secrets/
 
 02_Code_Source/fog/config/passwd
 02_Code_Source/fog/config/passwords.local.txt
+02_Code_Source/fog/config/certs/*.key
+02_Code_Source/fog/config/certs/*.csr
+02_Code_Source/fog/config/certs/*.srl
 02_Code_Source/cloud/inspect_model.py
 
 .env
