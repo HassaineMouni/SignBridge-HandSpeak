@@ -1,0 +1,116 @@
+R1 coupure du broker, QoS 1 (2026-12-28 10:17:17)
+Plan : 5 s avant, coupure de 10 s, 10 s apres, attente finale 5 s, reconnexion auto toutes les 1 s
+Messages publies (1 par seconde) : 25
+Messages recus (distincts)        : 25
+Messages perdus                   : 0
+  dont publies pendant la coupure : 0 sur 11
+  dont perdus hors coupure        : 0 
+Doublons recus                    : 0
+Broker arrete pendant (de la fin de la commande d'arret a la fin de la commande de demarrage) : 10.4 s
+Reconnexion du publieur apres le redemarrage du broker : 0.4 s
+Reconnexion de l'abonne apres le redemarrage du broker : 0.4 s
+Premier message recu apres la fin de la commande de demarrage : 0.5 s
+Delai des messages publies pendant la coupure : min 0.6 s, max 10.6 s
+Delai de bout en bout, tous messages : median 0.01 s
+Codes de retour de publish() : [0, 4]
+Connexions : publieur 2, abonne 2 (apres la coupure, une de plus chacun si la reconnexion a marche)
+
+R1 coupure du broker, QoS 0 (2026-12-28 10:19:43)
+Plan : 15 s avant, coupure de 30 s, 30 s apres, attente finale 10 s, reconnexion auto toutes les 1 s
+Messages publies (1 par seconde) : 75
+Messages recus (distincts)        : 44
+Messages perdus                   : 31
+  dont publies pendant la coupure : 30 sur 30
+  dont perdus hors coupure        : 1 [46]
+Doublons recus                    : 0
+Broker arrete pendant (de la fin de la commande d'arret a la fin de la commande de demarrage) : 30.1 s
+Reconnexion du publieur apres le redemarrage du broker : 0.5 s
+Reconnexion de l'abonne apres le redemarrage du broker : 0.5 s
+Premier message recu apres la fin de la commande de demarrage : 1.1 s
+Delai de bout en bout, tous messages : median 0.00 s
+Codes de retour de publish() : [0, 4]
+Connexions : publieur 2, abonne 2 (apres la coupure, une de plus chacun si la reconnexion a marche)
+
+R1 coupure du broker, QoS 1 (2026-12-28 10:21:11)
+Plan : 15 s avant, coupure de 30 s, 30 s apres, attente finale 10 s, reconnexion auto toutes les 1 s
+Messages publies (1 par seconde) : 75
+Messages recus (distincts)        : 75
+Messages perdus                   : 0
+  dont publies pendant la coupure : 0 sur 30
+  dont perdus hors coupure        : 0 
+Doublons recus                    : 0
+Broker arrete pendant (de la fin de la commande d'arret a la fin de la commande de demarrage) : 29.9 s
+Reconnexion du publieur apres le redemarrage du broker : 0.1 s
+Reconnexion de l'abonne apres le redemarrage du broker : 0.0 s
+Premier message recu apres la fin de la commande de demarrage : 0.1 s
+Delai des messages publies pendant la coupure : min 1.0 s, max 30.0 s
+Delai de bout en bout, tous messages : median 0.01 s
+Codes de retour de publish() : [0, 4]
+Connexions : publieur 2, abonne 2 (apres la coupure, une de plus chacun si la reconnexion a marche)
+
+R1 coupure du broker, QoS 0 (2026-12-28 10:24:36)
+Plan : 15 s avant, coupure de 30 s, 30 s apres, attente finale 10 s, reconnexion auto toutes les 1 s
+Messages publies (1 par seconde) : 75
+Messages recus (distincts)        : 44
+Messages perdus                   : 31
+  dont publies pendant la coupure : 29 sur 29
+  dont perdus hors coupure        : 2 [16, 46]
+Doublons recus                    : 0
+Broker arrete pendant (de la fin de la commande d'arret a la fin de la commande de demarrage) : 29.5 s
+Reconnexion du publieur apres le redemarrage du broker : 0.5 s
+Reconnexion de l'abonne apres le redemarrage du broker : 0.4 s
+Premier message recu apres la fin de la commande de demarrage : 1.2 s
+Delai de bout en bout, tous messages : median 0.00 s
+Codes de retour de publish() : [0, 4]
+Connexions : publieur 2, abonne 2 (apres la coupure, une de plus chacun si la reconnexion a marche)
+
+R1 coupure du broker, QoS 1 (2026-12-28 10:26:02)
+Plan : 15 s avant, coupure de 30 s, 30 s apres, attente finale 10 s, reconnexion auto toutes les 1 s
+Messages publies (1 par seconde) : 75
+Messages recus (distincts)        : 75
+Messages perdus                   : 0
+  dont publies pendant la coupure : 0 sur 30
+  dont perdus hors coupure        : 0 
+Doublons recus                    : 0
+Broker arrete pendant (de la fin de la commande d'arret a la fin de la commande de demarrage) : 29.8 s
+Reconnexion du publieur apres le redemarrage du broker : 0.3 s
+Reconnexion de l'abonne apres le redemarrage du broker : 0.2 s
+Premier message recu apres la fin de la commande de demarrage : 0.3 s
+Delai des messages publies pendant la coupure : min 0.7 s, max 29.6 s
+Delai de bout en bout, tous messages : median 0.01 s
+Codes de retour de publish() : [0, 4]
+Connexions : publieur 2, abonne 2 (apres la coupure, une de plus chacun si la reconnexion a marche)
+
+R1 coupure du broker, QoS 0 (2026-12-28 10:27:29)
+Plan : 15 s avant, coupure de 30 s, 30 s apres, attente finale 10 s, reconnexion auto toutes les 1 s
+Messages publies (1 par seconde) : 75
+Messages recus (distincts)        : 44
+Messages perdus                   : 31
+  dont publies pendant la coupure : 30 sur 30
+  dont perdus hors coupure        : 1 [46]
+Doublons recus                    : 0
+Broker arrete pendant (de la fin de la commande d'arret a la fin de la commande de demarrage) : 30.1 s
+Reconnexion du publieur apres le redemarrage du broker : 1.1 s
+Reconnexion de l'abonne apres le redemarrage du broker : 0.1 s
+Premier message recu apres la fin de la commande de demarrage : 1.1 s
+Delai de bout en bout, tous messages : median 0.00 s
+Codes de retour de publish() : [0, 4]
+Connexions : publieur 2, abonne 2 (apres la coupure, une de plus chacun si la reconnexion a marche)
+
+R1 coupure du broker, QoS 1 (2026-12-28 10:28:56)
+Plan : 15 s avant, coupure de 30 s, 30 s apres, attente finale 10 s, reconnexion auto toutes les 1 s
+Messages publies (1 par seconde) : 75
+Messages recus (distincts)        : 75
+Messages perdus                   : 0
+  dont publies pendant la coupure : 0 sur 30
+  dont perdus hors coupure        : 0 
+Doublons recus                    : 0
+Broker arrete pendant (de la fin de la commande d'arret a la fin de la commande de demarrage) : 30.1 s
+Reconnexion du publieur apres le redemarrage du broker : 1.0 s
+Reconnexion de l'abonne apres le redemarrage du broker : 1.0 s
+Premier message recu apres la fin de la commande de demarrage : 1.0 s
+Delai des messages publies pendant la coupure : min 2.0 s, max 31.0 s
+Delai de bout en bout, tous messages : median 0.00 s
+Codes de retour de publish() : [0, 4]
+Connexions : publieur 2, abonne 2 (apres la coupure, une de plus chacun si la reconnexion a marche)
+
