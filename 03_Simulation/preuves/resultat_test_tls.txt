@@ -1,0 +1,6 @@
+Tests TLS Mosquitto (port 8883) - 2026-12-28 16:55:22
+1. Connexion TLS avec ca.crt (port 8883) : PASS - code retour 0
+2. Connexion sans ca.crt sur port 8883 : PASS - refusee (code retour 14)
+3. Verification SAN Python avec ca.crt : PASS - TLSv1.3, TLS_AES_256_GCM_SHA384
+4. Verification SAN Python sans ca.crt : PASS - refusee (SSLCertVerificationError)
+Resultat : 4/4 reussis

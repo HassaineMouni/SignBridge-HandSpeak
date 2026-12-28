@@ -1,0 +1,12 @@
+Resume de la capture reseau (capture_mqtt_1883_vs_8883.pcap)
+Taille du fichier pcap : 8785 octets
+
+Verification de lisibilite dans les octets bruts de la capture :
+- Identifiant sur port 1883 (clair) ('demo-user') : VISIBLE EN CLAIR
+- Mot de passe sur port 1883 (clair) ('MOT-DE-PASSE-EN-CLAIR-1883') : VISIBLE EN CLAIR
+- Message sur port 8883 (TLSv1.3) ('message-chiffre-tls-8883') : NON VISIBLE (chiffre / absent)
+- Topic sur port 8883 (TLSv1.3) ('m2i2a/equipe26/edge/alert') : NON VISIBLE (chiffre / absent)
+
+Conclusion : sur le port 1883, l'identifiant et le mot de passe (ici un mot de passe factice
+de demonstration afin de ne commiter aucun secret) sont lisibles en clair sur le reseau.
+Sur le port 8883 (TLSv1.3), ni le topic ni le message ni les identifiants ne sont lisibles.

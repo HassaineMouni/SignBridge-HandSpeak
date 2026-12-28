@@ -1,0 +1,9 @@
+Tests authentification API REST (port 8000) - 2026-12-28 16:55:06
+1. GET /health (sans cle) : PASS - HTTP 200 (attendu 200, 15 octets)
+2. GET /modele/latest (sans cle) : PASS - HTTP 200 (attendu 200, 87 octets)
+3. POST /predict (sans cle) : PASS - HTTP 401 (attendu 401)
+4. POST /predict (mauvaise cle) : PASS - HTTP 401 (attendu 401)
+5. POST /predict (bonne cle) : PASS - HTTP 200 (attendu 200, 65 octets)
+6. GET /modele/download (sans cle) : PASS - HTTP 401 (attendu 401)
+7. GET /modele/download (bonne cle) : PASS - HTTP 200 (attendu 200, 15916046 octets, X-Model-Version=1463cd50d134)
+Resultat : 7/7 reussis
