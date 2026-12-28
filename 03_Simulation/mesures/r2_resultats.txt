@@ -1,0 +1,58 @@
+R2 coupure de l'API (2026-12-28 10:43:48)
+Plan : 5 s avant, API arretee 10 s, 20 s apres ; 1 requete /predict par seconde, delai max 3 s
+Requetes envoyees : 35
+  reussies (200) : 7
+  en echec       : 28 {'RemoteDisconnected': 23, 'URLError': 5}
+API arretee pendant (fin de la commande d'arret a fin de la commande de demarrage) : 22.6 s
+Detection : premiere requete en echec apres le debut de la commande d'arret : 2.0 s
+Plus longue serie d'echecs consecutifs : 28 requetes
+Retour du service : premiere reponse 200 apres la fin de la commande de demarrage : n/a
+Latence avant la coupure : mediane 201 ms, max 339 ms
+Latence apres le retour : n/a
+
+R2 coupure de l'API, mode stop (2026-12-28 10:49:37)
+Plan : 5 s avant, API arretee 10 s, 20 s apres ; 1 requete toutes les 1 s, delai max 2 s
+Requetes envoyees : 31 ; reussies (200) : 6 ; echouees : 25
+  avant la coupure         : 5 requetes, 5 reussies
+  pendant la commande d'arret : 2 requetes, 1 reussies
+  API arretee               : 4 requetes, 0 reussies (attendu : 0)
+  du redemarrage a la reprise : 0 requetes, 0 reussies
+  apres la reprise          : 0 requetes, 0 reussies
+Nature des echecs (API arretee et reprise) : TimeoutError x2, ConnectionAbortedError x1, RemoteDisconnected x1
+Commande d'arret : 1.8 s ; API arretee (fin de l'arret au debut du demarrage) : 10.0 s ; commande de demarrage : 0.9 s
+Reprise : premiere reponse 200 n/a apres la fin de la commande de demarrage (n/a apres son debut)
+Coupure vue par le client (premier echec a la premiere reprise) : n/a (resolution : une periode)
+Latence de /predict, mediane : 152.0 ms avant, n/a apres la reprise ; maximum : 218.5 ms
+Empreinte du modele (/modele/latest) : avant 1463cd50d134, apres 1463cd50d134 -> identique
+ATTENTION : l'API n'a jamais repondu 200 apres le redemarrage (--after trop court ou API en panne).
+
+R2 coupure de l'API, mode stop (2026-12-28 10:50:38)
+Plan : 10 s avant, API arretee 30 s, 30 s apres ; 1 requete toutes les 1 s, delai max 2 s
+Requetes envoyees : 52 ; reussies (200) : 27 ; echouees : 25
+  avant la coupure         : 10 requetes, 10 reussies
+  pendant la commande d'arret : 3 requetes, 1 reussies
+  API arretee               : 9 requetes, 0 reussies (attendu : 0)
+  du redemarrage a la reprise : 14 requetes, 0 reussies
+  apres la reprise          : 16 requetes, 16 reussies
+Nature des echecs (API arretee et reprise) : RemoteDisconnected x10, TimeoutError x7, ConnectionAbortedError x6
+Commande d'arret : 2.6 s ; API arretee (fin de l'arret au debut du demarrage) : 30.0 s ; commande de demarrage : 1.3 s
+Reprise : premiere reponse 200 14.2 s apres la fin de la commande de demarrage (15.6 s apres son debut)
+Coupure vue par le client (premier echec a la premiere reprise) : 47.2 s (resolution : une periode)
+Latence de /predict, mediane : 201.0 ms avant, 198.0 ms apres la reprise ; maximum : 327.6 ms
+Empreinte du modele (/modele/latest) : avant 1463cd50d134, apres 1463cd50d134 -> identique
+
+R2 coupure de l'API, mode kill (2026-12-28 10:51:55)
+Plan : 10 s avant, API arretee 30 s, 30 s apres ; 1 requete toutes les 1 s, delai max 2 s
+Requetes envoyees : 50 ; reussies (200) : 29 ; echouees : 21
+  avant la coupure         : 10 requetes, 10 reussies
+  pendant la commande d'arret : 2 requetes, 1 reussies
+  API arretee               : 7 requetes, 0 reussies (attendu : 0)
+  du redemarrage a la reprise : 13 requetes, 0 reussies
+  apres la reprise          : 18 requetes, 18 reussies
+Nature des echecs (API arretee et reprise) : RemoteDisconnected x9, TimeoutError x7, ConnectionAbortedError x4
+Commande d'arret : 1.1 s ; API arretee (fin de l'arret au debut du demarrage) : 30.0 s ; commande de demarrage : 0.8 s
+Reprise : premiere reponse 200 12.3 s apres la fin de la commande de demarrage (13.1 s apres son debut)
+Coupure vue par le client (premier echec a la premiere reprise) : 43.1 s (resolution : une periode)
+Latence de /predict, mediane : 196.7 ms avant, 230.0 ms apres la reprise ; maximum : 323.2 ms
+Empreinte du modele (/modele/latest) : avant 1463cd50d134, apres 1463cd50d134 -> identique
+
