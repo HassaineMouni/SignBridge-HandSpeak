@@ -1,0 +1,6 @@
+cle,valeur
+machine,"Windows 11 | AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD"
+date,2027-01-01 23:47
+serveur_distant,broker.hivemq.com:1883
+rtt_tcp_mesures,20
+rtt_tcp_median_ms,91.6

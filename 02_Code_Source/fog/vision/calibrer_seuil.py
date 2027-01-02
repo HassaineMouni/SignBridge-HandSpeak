@@ -11,7 +11,7 @@ Toutes les valeurs produites sont des mesures [M] sur ce jeu de test.
 import argparse, csv, os
 from collections import Counter
 import numpy as np
-from backends import LocalBackend
+from backends import LocalBackend, ALLOWED
 
 THRESHOLDS = [round(t, 2) for t in np.arange(0.20, 0.801, 0.05)]
 
@@ -20,6 +20,8 @@ def load(path):
     X, y, s = [], [], []
     with open(path, newline="", encoding="utf8") as f:
         for r in csv.DictReader(f):
+            if r["classe"] not in ALLOWED:      # classes retirées du vocabulaire (z, 2, 6)
+                continue
             X.append([float(r[f"f{i}"]) for i in range(82)]); y.append(r["classe"]); s.append(r["signer_id"])
     return np.array(X, dtype="float32"), np.array(y), np.array(s)
 

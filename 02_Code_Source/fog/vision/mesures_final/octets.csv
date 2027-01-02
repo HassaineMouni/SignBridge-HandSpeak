@@ -1,0 +1,4 @@
+scenario,sens,octets,etiquette
+S1,envoyes,1686.9,[M]
+S1,recus,63.3,[M]
+S2,envoyes,0,[M]
